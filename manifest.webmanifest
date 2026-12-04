@@ -1,0 +1,16 @@
+{
+  "name": "哪吒大冒險",
+  "short_name": "哪吒大冒險",
+  "description": "給國小低年級的三太子哪吒互動繪本",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#a8231c",
+  "theme_color": "#a8231c",
+  "lang": "zh-Hant",
+  "icons": [
+    { "src": "img/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
