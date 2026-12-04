@@ -87,6 +87,10 @@ button:focus-visible,a:focus-visible{outline:3px solid #2a6fdb;outline-offset:2p
 .cvrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 #cnt{margin:0;align-self:center;background:#0003;color:#ffe08a;border-radius:16px;padding:2px 14px;font-size:17px;font-weight:700}
 #cnt[hidden]{display:none}
+#ptot{margin:0;align-self:center;color:#ffd9c4;font-size:16px;font-weight:700}
+#ptot[hidden]{display:none}
+.skt{position:absolute;left:10px;top:calc(max(10px,env(safe-area-inset-top)) + 64px);z-index:6;background:#000b;color:#fff;border-radius:14px;padding:3px 12px;font-size:14px;font-weight:700;pointer-events:none}
+.skt[hidden]{display:none}
 #cover .tip{text-align:center;font-size:15px;color:#ffd9c4;margin:0}
 
 /* 故事頁 */
@@ -379,6 +383,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #2a6fdb;outline-offset:2p
     <h1>哪吒大冒險</h1>
     <p class="sub">跟著小可愛和阿公，認識三太子</p>
     <p id="cnt" hidden></p>
+    <p id="ptot" hidden></p>
     <div class="hero" id="hero">
       <div class="rays"></div><div class="halo"></div>
       <button class="nz" id="nzBtn" aria-label="點一下哪吒"><img src="img/nezha.webp" alt="踩著風火輪的三太子哪吒"></button>
@@ -402,7 +407,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #2a6fdb;outline-offset:2p
   </section>
 
   <section id="map" class="scr">
-    <div class="mhead"><h2>冒險地圖</h2><a class="chip yt" href="https://youtu.be/OwwbfFBnZUA" target="_blank" rel="noopener">🎬 影片</a></div>
+    <span class="skt" id="skipTag" hidden>⏩ 只玩遊戲模式（跳過故事）</span><div class="mhead"><h2>冒險地圖</h2><a class="chip yt" href="https://youtu.be/OwwbfFBnZUA" target="_blank" rel="noopener">🎬 影片</a></div>
     <div class="mwrap" id="mWrap"><div class="min" id="mIn"><img src="img/map.webp" alt="從城門走到臺灣廟宇的冒險地圖"><img id="piece" src="img/piece.webp" alt="哪吒棋子"></div></div>
     <div class="mbar">
       <div class="pet" title="蓮花瓣"><img src="img/petal.webp" alt="蓮花瓣"><span id="pN">0</span></div>
@@ -629,6 +634,7 @@ const THEMES = {
         arp: [10, -1, 9, 10, -1, 12, -1, 10, 9, -1, 7, 9, -1, 7, 5, -1],
         bass: [X,_,X,_, X,_,X,_, X,_,X,_, X,_,X,_], kick: [X,_,_,_, X,_,_,_, X,_,_,_, X,_,_,_], clap: [_,_,_,_, X,_,_,_, _,_,_,_, X,_,_,_], hat: [_,_,X,_, _,_,X,_, _,_,X,_, _,_,X,_] }
 };
+THEMES.menu = THEMES.g2;
 let BG = null, NOISE = null;
 function bgNote(sc, i) { return sc[((i % 5) + 5) % 5] * 2 ** Math.floor(i / 5); }
 function bgTone(g, f, t, d, wave, v) {
@@ -705,7 +711,9 @@ function talk(id, { pic, wide, btn = '好！', extra = '', extraId } = {}) {
 /* ---------- 故事播放 ---------- */
 const KIDPIC = { o1: 'kid_wow', o3: 'kid_cheer', s1_3: 'kid_wow', g1_win: 'kid_cheer', s2_4: 'kid_think', s2_8: 'kid_cheer', s3_3: 'kid_cheer', s4_4: 'kid_think', s5_6: 'kid_cheer' };
 const STX = { s2_4: [['calm0'], ['calm1', '😮‍💨'], ['calm2', '🙅', 'no'], ['calm3', '🙋']] };
+let SKIP = false;
 function story(ids, img, tag, lastBtn = '好！出發 ▶') {
+  if (SKIP) return Promise.resolve();
   return new Promise(res => {
     let i = 0;
     show('story');
@@ -786,6 +794,7 @@ async function walk(n) {
   }
 }
 function addPetals(k) {
+  addTotal(k);
   G.petals += k; $('#pN').textContent = G.petals;
   const r = $('.pet').getBoundingClientRect(), a = $('#app').getBoundingClientRect();
   for (let i = 0; i < k; i++) {
@@ -794,6 +803,8 @@ function addPetals(k) {
     f.animate([{ transform: 'scale(1.6)' }, { transform: `translate(${r.left - a.left - a.width / 2 + 20}px,${r.top - a.top - a.height / 2}px) scale(.6)`, opacity: .3 }], { duration: 800, delay: i * 120, easing: 'ease-in', fill: 'forwards' }).onfinish = () => f.remove();
   }
 }
+function addTotal(k) { LS.set('petalsAll', LS.get('petalsAll', 0) + k); showTotal(); }
+function showTotal() { const v = LS.get('petalsAll', 0), e = $('#ptot'); e.hidden = !v; e.textContent = `🌸 你一共收集了 ${v} 片蓮花瓣`; }
 function getTr(k) { if (!G.tr.includes(k)) G.tr.push(k); const im = $(`#shelf img[data-k="${k}"]`); im && im.classList.add('got'); }
 
 /* 骰子：畫點點 */
@@ -852,14 +863,15 @@ async function card(kind) {
   if (ln.lotus) { sfx('win'); addPetals(ln.lotus); await sleep(700); }
   if (ln.again) return 'again';
   if (ln.quiz) { const ok = await quiz(true); if (!ok) await walk(ln.quiz); return; }
-  if (ln.math) { await mathQuiz(); return; }
+  if (ln.math) { await mathQuiz(); unlock('gameMath'); return; }
   if (ln.bonus === 'surf') return surfRun();
   if (ln.pipe) { const ok = await gamePipe(); unlock('gamePipe'); show('map'); if (!ok) { await talk('w_fail'); await walk(ln.pipe); } return; }
   if (ln.move) { await walk(ln.move); if (ln.move > 0) return land(true); }
 }
 
 /* 命運卡「下大雨休息一下」：算對一題（10 以內加減、小乘法、比大小）才能繼續擲骰子（答錯可以一直重試） */
-function mathQuiz() {
+function mathQuiz(btnTxt = '🎲 繼續擲骰子 ▶') {
+  let wrong = 0;
   const R = n => Math.floor(Math.random() * n);
   const pet = (n, gone = 0) => Array.from({ length: n }, (_, i) => `<span class="${i >= n - gone ? 'gone' : ''}"><i>🌸</i></span>`).join('');
   const r = Math.random();
@@ -892,7 +904,7 @@ function mathQuiz() {
   return modal(`<div class="sh-row"><img src="img/kid_think.webp" alt="小可愛"><div class="bub k">${zspan(prompt, 'p', 'say')}</div></div>
     <div class="mq"><div class="pics ${type}">${pics}</div><div class="eq">${eq}</div></div>
     <div class="mopts">${opts.map(v => `<button class="ans" data-v="${v}">${v}</button>`).join('')}</div>
-    <div class="sh-btns"><button class="again" aria-label="再聽一次">🔊</button><button class="big ok" style="visibility:hidden">🎲 繼續擲骰子 ▶</button></div>`,
+    <div class="sh-btns"><button class="again" aria-label="再聽一次">🔊</button><button class="big ok" style="visibility:hidden">${btnTxt}</button></div>`,
     close => {
       say(prompt);
       let done = false;
@@ -903,10 +915,27 @@ function mathQuiz() {
           done = true; btn.classList.add('yes'); sfx('win'); say('math_ok');
           $('#mAns').textContent = ans; $('#mAns').classList.add('ok');
           const vs = $('#sheet .vs'); if (vs) vs.textContent = ans;
-          const ok = $('#sheet .big.ok'); ok.style.visibility = 'visible'; ok.onclick = () => close(true);
-        } else { btn.classList.add('no'); btn.disabled = true; sfx('bad'); say('math_wrong'); }
+          const ok = $('#sheet .big.ok'); ok.style.visibility = 'visible'; ok.onclick = () => close(wrong);
+        } else { wrong++; btn.classList.add('no'); btn.disabled = true; sfx('bad'); say('math_wrong'); }
       });
     });
+}
+
+/* 數學小挑戰：連續算對 10 題，比快（遊戲關卡選單裡玩） */
+async function gameMath() {
+  await talk('mg_intro', { btn: '開始！' });
+  bgm(show.cur);
+  const t0 = performance.now(); let miss = 0;
+  for (let i = 0; i < 10; i++) miss += await mathQuiz(i < 9 ? `下一題 ▶（${i + 1}/10）` : '看成績 ▶');
+  stopBgm();
+  const t = Math.round((performance.now() - t0) / 1000), best = LS.get('best_gm', null), isBest = best == null || t < best;
+  if (isBest) LS.set('best_gm', t);
+  const star = miss === 0 ? 3 : miss <= 3 ? 2 : 1;
+  sfx('win');
+  return new Promise(res => modal(`<p class="stars">${[1, 2, 3].map(i => `<span class="${i > star ? 'off' : ''}">⭐</span>`).join('')}</p>
+    <p class="res">10 題用了 <b>${t}</b> 秒，答錯 <b>${miss}</b> 次${isBest ? '　🎉 新紀錄！' : `　（最快 ${best} 秒）`}</p>
+    <div class="sh-btns"><button class="again" aria-label="再玩一次這關">🔁</button><button class="big ok">${nextLbl('完成 ▶')}</button></div>`,
+    close => { $('#sheet .ok').onclick = () => { close(); res(); }; $('#sheet .again').onclick = () => { close(); res(gameMath()); }; }));
 }
 
 /* 問答：題目隨機、三個選項每次重新洗牌 */
@@ -1184,6 +1213,7 @@ const GAMES = [
   { id: 'game2', fn: () => game2(), icon: '🃏', name: '第②關 法寶翻翻牌', st: '第4站 草原', rec: () => { const v = LS.get('best_g2', null); return v == null ? '' : `最少 ${v} 次`; } },
   { id: 'game5', fn: () => game5(), icon: '🎵', name: '第⑤關 電音跳跳跳', st: '第5站 臺灣廟宇', rec: () => { const v = LS.get('best_g5', null); return v == null ? '' : `最多 ${v} 拍`; } },
   { id: 'gameSurf', fn: () => gameSurf(), icon: '🏄', name: '加分關 風火輪衝浪', st: '集滿 5 片蓮花瓣', rec: () => { const v = LS.get('best_gs', null); return v == null ? '' : `最多 ${v} 片`; } },
+  { id: 'gameMath', fn: () => gameMath(), icon: '🧮', name: '加分關 數學小挑戰', st: '命運卡「下大雨」', rec: () => { const v = LS.get('best_gm', null); return v == null ? '' : `最快 ${v} 秒`; } },
   { id: 'gamePipe', fn: () => gamePipe(), icon: '🚰', name: '加分關 接水管', st: '地圖上的 🌊 海浪格', rec: () => { const v = LS.get('best_gp', null); return v == null ? '' : `最快 ${v} 秒`; } },
 ];
 function unlock(id) { const u = LS.get('unlocked', []); if (!u.includes(id)) { u.push(id); LS.set('unlocked', u); } refreshMenuBtn(); }
@@ -1328,7 +1358,7 @@ async function surfCheck() {
   return surfRun();
 }
 async function surfRun() {
-  const n = await gameSurf(); unlock('gameSurf');
+  const n = await gameSurf(); unlock('gameSurf'); addTotal(n);
   show('map');
   if (n >= 5) { await talk('surf_win'); await walk(3); return land(true); }
   await talk('surf_lose');
@@ -1420,7 +1450,7 @@ async function finale() {
       $('#sheet .ok').onclick = go;
       $('#nameIn').onkeydown = e => { if (e.key === 'Enter') go(); };
     });
-  LS.set('name', name);
+  LS.set('name', name); LS.set('finished', true);
   const d = new Date(), date = `${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日`;
   $('#cName').textContent = name;
   $('#cTitle').textContent = '榮獲稱號：' + RANK(G.petals);
@@ -1815,13 +1845,22 @@ function countMe() {
 }
 $('#goBtn').onclick = async () => {
   sfx('pop'); countMe();
+  SKIP = false;
+  if (LS.get('finished', false)) {
+    SKIP = await modal(`<div class="sh-row"><img src="img/gramps_face.webp" alt="阿公"><div class="bub g">${zspan('skip_ask', 'p', 'say')}</div></div>
+      <button class="big ok" data-v="1" style="margin-top:12px">🎲 只擲骰子玩遊戲</button>
+      <button class="big ok" data-v="0" style="margin-top:12px;background:#fff">📖 從頭聽故事</button>`,
+      close => { say('skip_ask'); $('#sheet').querySelectorAll('.ok').forEach(b => b.onclick = () => close(b.dataset.v === '1')); });
+  }
   G = fresh();
   await story(['o1', 'o2', 'o3', 'o4'], 'story10.jpg', '開場　廟會');
   show('map'); buildMap();
-  await talk('m_roll', { btn: '🎲 好！' });
+  $('#skipTag').hidden = !SKIP;
+  if (!SKIP) await talk('m_roll', { btn: '🎲 好！' });
 };
 G = fresh();
 refreshZy();
+showTotal();
 Promise.all([fetch('lines.json').then(r => r.json()), fetch('zhuyin.json').then(r => r.json())]).then(([d, z]) => {
   for (const s of d.sections) for (const ln of s.lines) L[ln.id] = ln;
   for (const q of d.quiz) {
