@@ -192,6 +192,20 @@ button:focus-visible,a:focus-visible{outline:3px solid #2a6fdb;outline-offset:2p
 .res{text-align:center;font-size:19px;margin:4px 0}
 .fly{position:absolute;width:46px;pointer-events:none;z-index:6}
 .sh-pic.wide{width:100%;max-height:none;aspect-ratio:16/9;object-fit:cover;border-radius:16px;margin:12px 0 4px;box-shadow:0 4px 10px #0003}
+.mq{background:#fff;border:3px solid #e7c98f;border-radius:18px;padding:10px;margin:10px 0;text-align:center}
+.mq .pics{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-size:26px}
+.mq .pics b{font-size:30px;color:var(--red)}
+.mq .grp{display:flex;flex-wrap:wrap;justify-content:center;max-width:150px;gap:2px}
+.mq .grp span{position:relative}
+.mq .grp i{font-style:normal}
+.mq .grp span.gone i{opacity:.3}
+.mq .grp span.gone::after{content:'✕';position:absolute;left:0;right:0;top:0;text-align:center;color:#d34;font-weight:700}
+.mq .eq{font-size:38px;font-weight:700;margin-top:6px;letter-spacing:.05em}
+.mq .eq #mAns.ok{color:var(--green)}
+.mopts{display:flex;gap:10px;margin:6px 0 4px}
+.mopts .ans{flex:1;min-height:68px;border-radius:18px;background:#fff;border:3px solid #e7c98f;font-size:34px;font-weight:700}
+.mopts .ans.yes{background:#d7f5dc;border-color:var(--green)}
+.mopts .ans.no{background:#ffe0e0;border-color:#d34;opacity:.6}
 .opt .ans.pick{background:#fff2b8;border-color:var(--gold2)}
 
 /* 第③關：混天綾撈寶物 */
@@ -682,9 +696,42 @@ async function card(kind) {
   if (ln.lotus) { sfx('win'); addPetals(ln.lotus); await sleep(700); }
   if (ln.again) return 'again';
   if (ln.quiz) { const ok = await quiz(true); if (!ok) await walk(ln.quiz); return; }
+  if (ln.math) { await mathQuiz(); return; }
   if (ln.bonus === 'surf') return surfRun();
   if (ln.pipe) { const ok = await gamePipe(); unlock('gamePipe'); show('map'); if (!ok) { await talk('w_fail'); await walk(ln.pipe); } return; }
   if (ln.move) { await walk(ln.move); if (ln.move > 0) return land(true); }
+}
+
+/* 命運卡「下大雨休息一下」：算對一題 10 以內的加減法才能繼續擲骰子（答錯可以一直重試） */
+function mathQuiz() {
+  const R = n => Math.floor(Math.random() * n);
+  const add = Math.random() < .6;
+  let a, b, ans;
+  if (add) { a = 1 + R(8); b = 1 + R(10 - a); ans = a + b; }
+  else { a = 3 + R(8); b = 1 + R(a - 1); ans = a - b; }
+  const set = new Set([ans]);
+  while (set.size < 3) { const v = ans + (R(2) ? 1 : -1) * (1 + R(2)); if (v >= 0 && v <= 10) set.add(v); }
+  const opts = [...set].sort(() => Math.random() - .5);
+  const pet = (n, gone = 0) => Array.from({ length: n }, (_, i) => `<span class="${i >= n - gone ? 'gone' : ''}"><i>🌸</i></span>`).join('');
+  const pics = add ? `<div class="grp">${pet(a)}</div><b>＋</b><div class="grp">${pet(b)}</div>`
+                   : `<div class="grp">${pet(a, b)}</div>`;
+  return modal(`<div class="sh-row"><img src="img/kid_think.webp" alt="小可愛"><div class="bub k">${zspan('math_q', 'p', 'say')}</div></div>
+    <div class="mq"><div class="pics">${pics}</div><div class="eq">${a} ${add ? '＋' : '－'} ${b} ＝ <span id="mAns">？</span></div></div>
+    <div class="mopts">${opts.map(v => `<button class="ans" data-v="${v}">${v}</button>`).join('')}</div>
+    <div class="sh-btns"><button class="again" aria-label="再聽一次">🔊</button><button class="big ok" style="visibility:hidden">🎲 繼續擲骰子 ▶</button></div>`,
+    close => {
+      say('math_q');
+      let done = false;
+      $('#sheet .again').onclick = () => say(done ? 'math_ok' : 'math_q');
+      $('#sheet').querySelectorAll('.mopts .ans').forEach(btn => btn.onclick = () => {
+        if (done || btn.disabled) return;
+        if (+btn.dataset.v === ans) {
+          done = true; btn.classList.add('yes'); sfx('win'); say('math_ok');
+          $('#mAns').textContent = ans; $('#mAns').classList.add('ok');
+          const ok = $('#sheet .big.ok'); ok.style.visibility = 'visible'; ok.onclick = () => close(true);
+        } else { btn.classList.add('no'); btn.disabled = true; sfx('bad'); say('math_wrong'); }
+      });
+    });
 }
 
 /* 問答：題目隨機、三個選項每次重新洗牌 */
