@@ -222,6 +222,33 @@ button:focus-visible,a:focus-visible{outline:3px solid #2a6fdb;outline-offset:2p
 #peekImg.on{opacity:1}
 .peek{min-height:48px;font-size:18px}
 
+/* 加分關：風火輪衝浪 */
+#gs{background:#0d3b66}
+#gs .gstat{background:var(--paper)}
+#surf{flex:1;position:relative;overflow:hidden;background-color:#1d6aa8;background-image:radial-gradient(ellipse 34px 7px at 50% 50%,#ffffff55 60%,transparent 64%),radial-gradient(ellipse 22px 5px at 50% 50%,#ffffff3a 60%,transparent 64%),linear-gradient(#0f3f6e,#1d6aa8 40%,#2a86c4);background-size:150px 110px,90px 70px,100% 100%;background-position-x:20px,70px,0;touch-action:none;border-top:3px solid var(--gold)}
+#gs .gtip{color:#ffe9a0}
+#surfer{position:absolute;bottom:4%;left:0;width:26%;max-width:130px;pointer-events:none;z-index:3;filter:drop-shadow(0 6px 6px #0006);will-change:transform}
+#surfer.hurt{animation:shake .3s}
+.sob{position:absolute;left:0;top:0;pointer-events:none;z-index:2;will-change:transform}
+.sob img{width:100%;display:block;filter:drop-shadow(0 3px 4px #0006)}
+.sob.good img{filter:drop-shadow(0 0 6px #fff6a8) drop-shadow(0 0 3px #ffd54a)}
+
+/* 結尾證書 */
+#cs{background:radial-gradient(120% 70% at 50% 0,#d8473a,var(--red) 45%,var(--red2));padding:max(64px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));gap:10px;overflow-y:auto}
+.cert{position:relative;flex:none;width:min(100%,calc((100dvh - 230px) * .747),440px);align-self:center;aspect-ratio:720/964;background:url(img/cert.webp) center/100% 100%;box-shadow:0 10px 30px #0007;border-radius:6px;color:#5a1a12;text-align:center}
+.cert .in{position:absolute;inset:17% 15% 15%;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+.cert h3{margin:0;font-size:clamp(20px,6vw,30px);color:var(--red);letter-spacing:.06em}
+.cert .nm{font-size:clamp(22px,7vw,34px);font-weight:700;border-bottom:2px solid #c9a050;padding:0 10px;line-height:1.3}
+.cert .nm small{font-size:.55em;font-weight:400}
+.cert .ttl{background:var(--red);color:#ffe08a;border-radius:999px;padding:2px 14px;font-size:clamp(15px,4.6vw,21px);font-weight:700}
+.cert p{margin:0;font-size:clamp(13px,3.9vw,18px);line-height:1.55}
+.cert .tr6{display:flex;gap:2px;justify-content:center}
+.cert .tr6 img{width:clamp(24px,8vw,40px);aspect-ratio:1;object-fit:contain}
+.cert .dt{font-size:clamp(12px,3.4vw,15px)}
+#nameIn{width:100%;font:inherit;font-size:26px;text-align:center;padding:10px;border:3px solid var(--gold);border-radius:16px;background:#fff;margin:6px 0 2px;-webkit-user-select:text;user-select:text}
+.tr6m{display:flex;gap:4px;justify-content:center;margin:10px 0}
+.tr6m img{width:15%;aspect-ratio:1;object-fit:contain;animation:got .6s ease backwards}
+
 /* 加分關：接水管 */
 #gp{background:linear-gradient(#cfe9ff,#8ec9f0 60%,#5aa6d8)}
 #gp .gstat span b{color:#0b5fa5}
@@ -342,6 +369,28 @@ button:focus-visible,a:focus-visible{outline:3px solid #2a6fdb;outline-offset:2p
     <div class="gstat"><span>🐚 <b id="g3N">0</b> 個</span><span>⏱ <b id="g3T">30</b> 秒</span><span>🏆 最多 <b id="g3Best">—</b></span></div>
     <div id="sea"><canvas id="rib"></canvas></div>
     <div class="gtip" id="g3Tip">手指在海裡滑一滑！👆</div>
+  </section>
+
+  <section id="gs" class="scr">
+    <div class="ghead"><h2>🏄 風火輪衝浪</h2></div>
+    <div class="gstat"><span>🌸 <b id="gsN">0</b> 片</span><span>⏱ 剩 <b id="gsT">20</b> 秒</span><span>🏆 最多 <b id="gsBest">—</b></span></div>
+    <div id="surf"><img id="surfer" src="img/surfer.webp" alt="踩風火輪衝浪的哪吒"></div>
+    <div class="gtip" id="gsTip">手指左右滑，撿蓮花瓣！</div>
+  </section>
+
+  <section id="cs" class="scr">
+    <div class="cert" id="cert"><div class="in">
+      <h3>三太子小勇士證書</h3>
+      <div class="nm"><span id="cName"></span> <small>小朋友</small></div>
+      <div class="ttl" id="cTitle"></div>
+      <p>跟著哪吒完成了冒險，<br>學會了好好說話、<br>勇敢負責、和家人和好。</p>
+      <div class="tr6" id="cTr"></div>
+      <p id="cStat"></p>
+      <div class="dt">特頒此證　<span id="cDate"></span></div>
+    </div></div>
+    <button class="big" id="cDl">📥 下載證書</button>
+    <p class="tip" id="cHint" style="margin:0;text-align:center;color:#ffd9c4;font-size:15px">也可以直接截圖保存喔</p>
+    <div class="cvrow"><button class="chip" id="cAgain">🔄 再玩一次</button><a class="chip" id="cYt" href="https://youtu.be/OwwbfFBnZUA" target="_blank" rel="noopener">🎬 看三太子影片</a></div>
   </section>
 
   <section id="gp" class="scr">
@@ -470,7 +519,7 @@ function sfx(kind) {
 }
 
 /* ---------- 畫面切換 ---------- */
-function show(id) { document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === id)); $('#homeBtn').hidden = id === 'cover'; }
+function show(id) { show.cur = id; document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === id)); $('#homeBtn').hidden = id === 'cover'; }
 
 /* ---------- 對話框（回傳 Promise，按按鈕才繼續） ---------- */
 function modal(html, onOpen) {
@@ -530,7 +579,7 @@ const ST = { 3: ['🏯', 1, '城門'], 9: ['🏖️', 2, '海邊'], 14: ['🪷',
 // 蓋住 AI 圖上原本的字：[中心x, 中心y, 寬, 高]
 const LABEL = { 3: [137,1032,86,46], 9: [140,832,92,46], 14: [125,607,150,46], 18: [117,392,86,46], 21: [561,256,150,48] };
 let G;
-function fresh() { return { pos: 0, petals: 0, tr: [], cleared: {}, rolls: 0, t0: 0 }; }
+function fresh() { return { pos: 0, petals: 0, tr: [], cleared: {}, rolls: 0, t0: 0, surfAt: 5 }; }
 const pct = (x, y) => `left:${x / MW * 100}%;top:${y / MH * 100}%`;
 function buildMap() {
   const box = $('#mIn');
@@ -600,6 +649,7 @@ async function roll() {
   await walk(n);
   let again = await land();
   while (again === 'again') { again = null; const m = await rollDice(); await walk(m); again = await land(); }
+  if (show.cur === 'map') await surfCheck();
   busy = false; $('#rollBtn').disabled = false;
 }
 async function land(fromCard) {
@@ -615,8 +665,7 @@ async function land(fromCard) {
 /* 抽卡（有合適插圖的卡片放小圖） */
 const CPIC = { ch3: 't_hun', ch4: 'petal', ch5: 'gramps', ch6: 'techno', ft4: 'kid_cheer', ft6: 't_ring' };
 async function card(kind) {
-  // 樣品先拿掉 ch2（衝浪小遊戲正式版才有）
-  const pool = kind === 'chance' ? ['ch1', 'ch3', 'ch4', 'ch5', 'ch6'] : ['ft1', 'ft2', 'ft3', 'ft4', 'ft5', 'ft6'];
+  const pool = kind === 'chance' ? ['ch1', 'ch2', 'ch3', 'ch4', 'ch5', 'ch6'] : ['ft1', 'ft2', 'ft3', 'ft4', 'ft5', 'ft6'];
   const id = pool[Math.floor(Math.random() * pool.length)], ln = L[id];
   const title = kind === 'chance' ? '🍀 機會卡' : '🔮 命運卡';
   await modal(`<p class="qtext">${zspan(kind === 'chance' ? 'm_chance' : 'm_fate')}</p>
@@ -633,6 +682,7 @@ async function card(kind) {
   if (ln.lotus) { sfx('win'); addPetals(ln.lotus); await sleep(700); }
   if (ln.again) return 'again';
   if (ln.quiz) { const ok = await quiz(true); if (!ok) await walk(ln.quiz); return; }
+  if (ln.bonus === 'surf') return surfRun();
   if (ln.pipe) { const ok = await gamePipe(); unlock('gamePipe'); show('map'); if (!ok) { await talk('w_fail'); await walk(ln.pipe); } return; }
   if (ln.move) { await walk(ln.move); if (ln.move > 0) return land(true); }
 }
@@ -911,6 +961,7 @@ const GAMES = [
   { id: 'game4', fn: () => game4(), icon: '🪷', name: '第④關 蓮花拼拼樂', st: '第3站 荷花池', rec: () => { const v = LS.get('best_g4', null); return v == null ? '' : `最快 ${Math.round(v)} 秒`; } },
   { id: 'game2', fn: () => game2(), icon: '🃏', name: '第②關 法寶翻翻牌', st: '第4站 草原', rec: () => { const v = LS.get('best_g2', null); return v == null ? '' : `最少 ${v} 次`; } },
   { id: 'game5', fn: () => game5(), icon: '🎵', name: '第⑤關 電音跳跳跳', st: '第5站 臺灣廟宇', rec: () => { const v = LS.get('best_g5', null); return v == null ? '' : `最多 ${v} 拍`; } },
+  { id: 'gameSurf', fn: () => gameSurf(), icon: '🏄', name: '加分關 風火輪衝浪', st: '集滿 5 片蓮花瓣', rec: () => { const v = LS.get('best_gs', null); return v == null ? '' : `最多 ${v} 片`; } },
   { id: 'gamePipe', fn: () => gamePipe(), icon: '🚰', name: '加分關 接水管', st: '地圖上的 🌊 海浪格', rec: () => { const v = LS.get('best_gp', null); return v == null ? '' : `最快 ${v} 秒`; } },
 ];
 function unlock(id) { const u = LS.get('unlocked', []); if (!u.includes(id)) { u.push(id); LS.set('unlocked', u); } refreshMenuBtn(); }
@@ -1046,19 +1097,145 @@ function gamePipe() {
   });
 }
 
-/* 結尾（證書下一版做） */
+/* 風火輪衝浪：地圖上集滿 5 片（10、15…）或抽到機會卡就能玩，撿到 5 片以上前進三格 */
+async function surfCheck() {
+  if (G.petals < G.surfAt) return;
+  G.surfAt = (Math.floor(G.petals / 5) + 1) * 5;
+  sfx('win');
+  await talk('surf_get', { pic: 'img/surfer.webp', btn: '🏄 衝浪去！' });
+  return surfRun();
+}
+async function surfRun() {
+  const n = await gameSurf(); unlock('gameSurf');
+  show('map');
+  if (n >= 5) { await talk('surf_win'); await walk(3); return land(true); }
+  await talk('surf_lose');
+}
+function gameSurf() {
+  return new Promise(async res => {
+    show('gs');
+    const A = $('#surf'), P = $('#surfer');
+    A.querySelectorAll('.sob,.pop').forEach(e => e.remove());
+    const best = LS.get('best_gs', null);
+    $('#gsBest').textContent = best == null ? '—' : best;
+    $('#gsN').textContent = '0'; $('#gsT').textContent = '20';
+    $('#gsTip').textContent = '手指左右滑，撿蓮花瓣！';
+    let W = A.clientWidth, H = A.clientHeight, px = W / 2;
+    const place = () => { const w = P.offsetWidth; P.style.transform = `translateX(${px - w / 2}px)`; };
+    place();
+    await talk('bonus_intro', { pic: 'img/surfbg.webp', btn: '開始！' });
+    W = A.clientWidth; H = A.clientHeight; px = W / 2; place();
+    let n = 0, obs = [], hurtUntil = 0, next = 0, raf = 0, last = performance.now(), bgY = 0;
+    const t0 = performance.now(), DUR = 20000;
+    const move = e => { const r = A.getBoundingClientRect(); px = Math.max(30, Math.min(W - 30, e.clientX - r.left)); place(); };
+    A.onpointerdown = e => { e.preventDefault(); try { A.setPointerCapture(e.pointerId); } catch {} move(e); };
+    A.onpointermove = e => { if (e.pointerType === 'mouse' && !e.buttons) return; move(e); };
+    function pop(x, y, t) {
+      const p = document.createElement('span'); p.className = 'pop'; p.textContent = t; p.style.left = x + 'px'; p.style.top = y + 'px'; A.append(p);
+      p.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-40px)', opacity: 0 }], { duration: 700 }).onfinish = () => p.remove();
+    }
+    function loop(now) {
+      const dt = Math.min(.05, (now - last) / 1000); last = now;
+      const el = now - t0, k = el / DUR, sp = H * (.42 + .35 * k);
+      bgY += sp * dt * .6; A.style.backgroundPositionY = `${bgY}px,${bgY * .7}px,0`;
+      $('#gsT').textContent = Math.max(0, Math.ceil((DUR - el) / 1000));
+      if (now > next) {
+        const bad = Math.random() < .3 + .15 * k, s = bad ? Math.min(W * .22, 100) : Math.min(W * .19, 76);
+        const d = document.createElement('div'); d.className = 'sob'; d.style.width = s + 'px';
+        if (!bad) d.classList.add('good');
+        d.innerHTML = `<img src="img/${bad ? (Math.random() < .5 ? 'crab' : 'shrimp') : 'petal'}.webp" alt="">`;
+        A.append(d);
+        obs.push({ d, bad, s, x: s / 2 + Math.random() * (W - s), y: -s, r: s * .4 });
+        next = now + 520 - 160 * k;
+      }
+      const py = H - H * .04 - P.offsetHeight * .45, pr = P.offsetWidth * .32;
+      for (const o of obs) {
+        o.y += sp * dt;
+        o.d.style.transform = `translate(${o.x - o.s / 2}px,${o.y - o.s / 2}px)`;
+        const dx = o.x - px, dy = o.y - py;
+        if (!o.dead && dx * dx + dy * dy < (o.r + pr) ** 2) {
+          if (o.bad) {
+            if (now > hurtUntil) { hurtUntil = now + 900; sfx('bad'); P.classList.remove('hurt'); void P.offsetWidth; P.classList.add('hurt'); $('#gsTip').textContent = '小心蝦兵蟹將！'; }
+          } else { o.dead = true; n++; sfx('pop'); pop(o.x, o.y, '+1'); $('#gsN').textContent = n; $('#gsTip').textContent = n >= 5 ? '超過 5 片了！繼續衝！' : `再 ${5 - n} 片！`; }
+        }
+        if (o.dead || o.y > H + o.s) { o.dead = true; o.d.remove(); }
+      }
+      obs = obs.filter(o => !o.dead);
+      if (el >= DUR) return finish();
+      raf = requestAnimationFrame(loop);
+    }
+    raf = requestAnimationFrame(loop);
+    async function finish() {
+      cancelAnimationFrame(raf); A.onpointerdown = A.onpointermove = null;
+      A.querySelectorAll('.sob').forEach(e => e.remove());
+      const isBest = best == null || n > best; if (isBest) LS.set('best_gs', n);
+      const star = n >= 12 ? 3 : n >= 5 ? 2 : 1;
+      sfx(n >= 5 ? 'win' : 'bad');
+      await modal(`<p class="stars">${[1, 2, 3].map(i => `<span class="${i > star ? 'off' : ''}">⭐</span>`).join('')}</p>
+        <p class="res">撿到 <b>${n}</b> 片蓮花瓣${isBest ? '　🎉 新紀錄！' : `　（最多 ${best} 片）`}</p>
+        <p class="res">${n >= 5 ? '🏄 衝浪成功！' : '差一點點，要撿到 5 片喔！'}</p>
+        <div class="sh-btns"><button class="again" aria-label="再玩一次這關">🔁</button><button class="big ok">${nextLbl('回到地圖 ▶')}</button></div>`,
+        close => { $('#sheet .ok').onclick = () => close(); $('#sheet .again').onclick = () => { close(); res(gameSurf()); }; });
+      res(n);
+    }
+  });
+}
+
+/* 結尾：六件法寶 → 寫名字 → 小勇士證書（蓮花瓣越多，稱號越高） */
+const RANK = p => p >= 10 ? '🏮 太子爺小幫手' : p >= 5 ? '🌸 蓮花勇士' : '⭐ 小勇士';
 async function finale() {
-  const sec = Math.round((Date.now() - G.t0) / 1000);
   show('map'); buildMap();
-  await talk('e1', { pic: 'img/t_spear.webp' });
-  say('e3');
-  await modal(`<div class="sh-row"><img src="img/kid_cheer.webp" alt="小可愛"><div class="bub k"><p class="say">冒險完成！<br>六件法寶都收集到了！</p></div></div>
-    <p class="res">🎲 擲了 <b>${G.rolls}</b> 次骰子　⏱ ${Math.floor(sec / 60)} 分 ${sec % 60} 秒　🌸 ${G.petals} 片</p>
-    <p class="hint">（小勇士證書下一版就會出現）</p>
-    <div class="sh-btns"><button class="big ok">🔄 再玩一次</button></div>
-    <div class="cvrow" style="margin-top:12px"><a class="chip" href="https://youtu.be/OwwbfFBnZUA" target="_blank" rel="noopener">🎬 看三太子影片</a></div>`,
-    close => { $('#sheet .ok').onclick = () => close(); });
-  G = fresh(); buildMap(); show('cover');
+  await modal(`<div class="sh-row"><img src="img/gramps_face.webp" alt="阿公"><div class="bub g">${zspan('e1', 'p', 'say')}</div></div>
+    <div class="tr6m">${TR.map(([k, nm], i) => `<img src="img/t_${k}.webp" alt="${nm}" style="animation-delay:${i * .15}s">`).join('')}</div>
+    <div class="sh-btns"><button class="again" aria-label="再聽一次">🔊</button><button class="big ok">領證書 ▶</button></div>`,
+    close => { say('e1'); sfx('win'); $('#sheet .again').onclick = () => say('e1'); $('#sheet .ok').onclick = () => close(); });
+  const name = await modal(`<div class="sh-row"><img src="img/gramps_face.webp" alt="阿公"><div class="bub g">${zspan('e2', 'p', 'say')}</div></div>
+    <input id="nameIn" maxlength="10" placeholder="你的名字" autocomplete="off" value="${esc(LS.get('name', ''))}">
+    <div class="sh-btns"><button class="big ok">✔ 好了</button></div>`,
+    close => {
+      say('e2');
+      const go = () => { const v = $('#nameIn').value.trim(); if (!v) { $('#nameIn').focus(); return; } close(v); };
+      $('#sheet .ok').onclick = go;
+      $('#nameIn').onkeydown = e => { if (e.key === 'Enter') go(); };
+    });
+  LS.set('name', name);
+  const d = new Date(), date = `${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日`;
+  $('#cName').textContent = name;
+  $('#cTitle').textContent = '榮獲稱號：' + RANK(G.petals);
+  $('#cTr').innerHTML = TR.map(([k, nm]) => `<img src="img/t_${k}.webp" alt="${nm}">`).join('');
+  $('#cStat').textContent = `收集六件法寶、🌸 蓮花瓣 ${G.petals} 片`;
+  $('#cDate').textContent = date;
+  show('cs'); sfx('win');
+  setTimeout(() => say('e5'), 400);
+  const rank = RANK(G.petals), petals = G.petals;
+  $('#cDl').onclick = () => downloadCert(name, rank, petals, date);
+  $('#cYt').onclick = () => say('e4');
+  $('#cAgain').onclick = () => { hush(); G = fresh(); buildMap(); show('cover'); };
+}
+async function downloadCert(name, rank, petals, date) {
+  sfx('tick');
+  try {
+    const W = 1080, H = Math.round(1080 * 964 / 720), c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d'), F = '"LXGW WenKai TC","Kaiti TC",serif';
+    const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+    try { await document.fonts.load(`700 60px "LXGW WenKai TC"`, name + rank); } catch {}
+    x.drawImage(await load('img/cert.webp'), 0, 0, W, H);
+    x.textAlign = 'center'; x.fillStyle = '#b8322a';
+    x.font = `700 70px ${F}`; x.fillText('三太子小勇士證書', W / 2, H * .25);
+    x.fillStyle = '#5a1a12'; x.font = `700 84px ${F}`; x.fillText(name, W / 2, H * .37);
+    x.font = `400 44px ${F}`; x.fillText('小朋友', W / 2, H * .42);
+    x.font = `700 50px ${F}`; x.fillStyle = '#b8322a'; x.fillText('榮獲稱號：' + rank, W / 2, H * .50);
+    x.fillStyle = '#5a1a12'; x.font = `400 44px ${F}`;
+    ['跟著哪吒完成了冒險，', '學會了好好說話、', '勇敢負責、和家人和好。'].forEach((t, i) => x.fillText(t, W / 2, H * (.555 + i * .045)));
+    const imgs = await Promise.all(TR.map(([k]) => load(`img/t_${k}.webp`)));
+    imgs.forEach((im, i) => x.drawImage(im, W / 2 - 3 * 92 + i * 92 + 6, H * .675, 80, 80));
+    x.font = `400 38px ${F}`; x.fillText(`🌸 蓮花瓣 ${petals} 片`, W / 2, H * .78);
+    x.fillText('特頒此證　' + date, W / 2, H * .845);
+    const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `小勇士證書_${name}.png`;
+    document.body.append(a); a.click(); a.remove();
+    $('#cHint').textContent = '證書已經下載了！找不到的話，截圖保存也可以喔';
+  } catch { $('#cHint').textContent = '這裡不能下載，請直接截圖保存喔'; }
 }
 
 /* 第⑤關：電音三太子跳跳跳（音符掉到圓圈時點那一排） */
@@ -1409,7 +1586,7 @@ Promise.all([fetch('lines.json').then(r => r.json()), fetch('zhuyin.json').then(
   }
   QUIZ = d.quiz; Z = z;
   $('#goBtn').disabled = false; $('#goBtn').textContent = '▶ 開始冒險';
-  ['story2.jpg', 'story10.jpg', 'story3.jpg', 'sea.webp', 'crab.webp', 'shrimp.webp', 't_hun.webp', 'story6.jpg', 'puzzle.jpg', 'story7.jpg', 'cardback.webp', 'story9.jpg', 'dance1.webp', 'dance2.webp', 'dance3.webp', 'ball_crack.webp', 'baby.webp', 'gramps.webp', 'kid_wow.webp', 'kid_cheer.webp', 'chance.webp', 'fate.webp'].forEach(f => { new Image().src = 'img/' + f; });
+  ['story2.jpg', 'story10.jpg', 'story3.jpg', 'sea.webp', 'crab.webp', 'shrimp.webp', 't_hun.webp', 'story6.jpg', 'puzzle.jpg', 'story7.jpg', 'cardback.webp', 'story9.jpg', 'surfbg.webp', 'surfer.webp', 'cert.webp', 'dance1.webp', 'dance2.webp', 'dance3.webp', 'ball_crack.webp', 'baby.webp', 'gramps.webp', 'kid_wow.webp', 'kid_cheer.webp', 'chance.webp', 'fate.webp'].forEach(f => { new Image().src = 'img/' + f; });
 }).catch(() => { $('#goBtn').textContent = '載入失敗，請重新整理'; });
 }
 </script>
