@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>哪吒大冒險</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 溫暖的廟會夜晚，阿公說故事給孩子聽；字大、按鈕大、一次只做一件事
+   IDEA: 廟口的紙本繪本＋大富翁桌遊：紅色廟牆、金色邊框、奶油色紙頁
+   PICTURE: 瑄瑄的 AI 繪本圖與冒險地圖本身就是畫面，程式只畫裂痕、骰子、格子
+   COLOUR and TYPE: 廟紅 #b8322a、金 #f2b632、紙 #fff6e6、墨 #3a2418；霞鶩文楷（像課本的楷書）
+   LAYOUT: 手機直式單欄，最寬 480px；每頁上圖下文、按鈕在拇指好按的底部 */
+:root{color-scheme:light;--red:#b8322a;--red2:#7c1a14;--gold:#f2b632;--gold2:#d9901a;--paper:#fff6e6;--ink:#3a2418;--green:#3f9a5a;--pink:#e0607e}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--red2);color:var(--ink);font:18px/1.6 "LXGW WenKai TC","Kaiti TC","BiauKai","DFKai-SB",serif;touch-action:manipulation;-webkit-user-select:none;user-select:none;overflow:hidden}
+#app{position:relative;max-width:480px;height:100vh;height:100dvh;margin:0 auto;overflow:hidden;background:var(--paper)}
+.scr{position:absolute;inset:0;display:none;flex-direction:column}
+.scr.on{display:flex}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:3px solid #2a6fdb;outline-offset:2px}
+.big{display:block;width:100%;min-height:60px;border-radius:30px;background:linear-gradient(#ffd45c,var(--gold));color:var(--red2);font-size:26px;font-weight:700;box-shadow:0 5px 0 var(--gold2),0 8px 18px #0004;transition:transform .08s}
+.big:active{transform:translateY(4px);box-shadow:0 1px 0 var(--gold2)}
+.big:disabled{filter:grayscale(.8);opacity:.6}
+.chip{min-height:44px;padding:0 14px;border-radius:22px;background:#fff;color:var(--red);font-weight:700;font-size:17px;box-shadow:0 2px 6px #0003;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.chip[aria-pressed=true]{background:var(--red);color:#fff}
+#zyBtn{position:absolute;top:max(10px,env(safe-area-inset-top));right:10px;z-index:30}
+#homeBtn{position:absolute;top:max(10px,env(safe-area-inset-top));left:10px;z-index:30;width:48px;padding:0;justify-content:center;font-size:22px}
+#homeBtn[hidden]{display:none}
+.big2{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;border-radius:28px;background:#fff;color:var(--red);font-size:22px;font-weight:700;text-decoration:none;box-shadow:0 4px 0 #e2c9a8,0 8px 16px #0003}
+.big2:active{transform:translateY(3px);box-shadow:0 1px 0 #e2c9a8}
+.yt{min-height:40px;padding:0 12px;font-size:16px;margin-left:auto;white-space:nowrap}
+#ask{position:absolute;inset:0;z-index:60;display:none;place-items:center;background:#0008;padding:24px}
+#ask.on{display:grid}
+#ask .box{background:var(--paper);border-radius:24px;padding:22px 18px;text-align:center;width:100%;max-width:340px;box-shadow:0 10px 30px #0006}
+#ask p{font-size:22px;font-weight:700;margin:0 0 6px}
+#ask small{display:block;color:#8a6a4a;font-size:16px;margin-bottom:16px}
+#ask .row{display:flex;gap:10px}
+#ask .row button{flex:1;min-height:56px;border-radius:28px;font-size:20px;font-weight:700}
+#ask .no{background:#fff;color:var(--ink);box-shadow:0 3px 0 #0002}
+/* 注音：字的右邊直排注音、聲調放旁邊 */
+.zc{display:inline-flex;align-items:center;vertical-align:bottom;margin-right:.08em}
+.zy{display:inline-flex;flex-direction:column;align-items:center;position:relative;font-size:.42em;line-height:1.02;margin-left:.05em;font-weight:400}
+.zy .t{position:absolute;right:-.9em;bottom:.1em}
+.zy .l{line-height:.6}
+.zon .say,.zon .qtext,.zon .opt span{line-height:2.1}
+.zon .zc{margin-right:.1em}
+.nw{white-space:nowrap}
+.zon .bub.down{font-size:21px;padding:14px 14px}
+
+/* 封面 */
+#cover{background:radial-gradient(120% 70% at 50% 0,#d8473a,var(--red) 45%,var(--red2));color:#fff;padding:max(18px,env(safe-area-inset-top)) 20px max(18px,env(safe-area-inset-bottom));gap:10px}
+#cover h1{margin:44px 0 0;font-size:52px;line-height:1.05;text-align:center;color:#ffe08a;text-shadow:0 3px 0 var(--red2),0 6px 14px #0006;letter-spacing:.04em}
+#cover .sub{margin:0;text-align:center;font-size:19px;color:#ffe9c9}
+.hero{position:relative;flex:1;min-height:0;margin:0 -20px;display:grid;place-items:center;overflow:hidden}
+.rays{position:absolute;width:160%;aspect-ratio:1;left:50%;top:50%;translate:-50% -50%;border-radius:50%;background:repeating-conic-gradient(#ffd66b40 0 7deg,transparent 7deg 20deg);-webkit-mask:radial-gradient(closest-side,#000 25%,transparent 75%);mask:radial-gradient(closest-side,#000 25%,transparent 75%);animation:rot 40s linear infinite}
+@keyframes rot{to{rotate:360deg}}
+.halo{position:absolute;width:78%;aspect-ratio:1;border-radius:50%;background:radial-gradient(#fff3c4 0,#ffd866aa 35%,#ffb84a33 55%,transparent 70%);animation:pulse 2.6s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.08);opacity:.75}}
+.nz{position:absolute;inset:6% 6% 2%;z-index:2;background:none;padding:0;display:block}
+.nz img{height:100%;width:100%;object-fit:contain;display:block;filter:drop-shadow(0 0 2px #fff6dc) drop-shadow(0 0 2px #fff6dc) drop-shadow(0 12px 14px #0007);animation:fly 3.2s ease-in-out infinite}
+@keyframes fly{0%,100%{transform:translateY(4px) rotate(-2.5deg)}50%{transform:translateY(-14px) rotate(2.5deg)}}
+.nz.jump{animation:jump .8s ease}
+@keyframes jump{30%{transform:translateY(-24px) scale(1.04) rotate(-10deg)}60%{transform:translateY(-10px) rotate(8deg)}}
+.spk{position:absolute;z-index:3;color:#ffe9a0;font-size:18px;pointer-events:none;animation:tw 2s ease-in-out infinite;text-shadow:0 0 8px #ffd34d}
+@keyframes tw{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1)}}
+.cvpic img.bg{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px}
+.cvpic .kid{position:absolute;height:54%;width:auto;left:-2%;bottom:-14%}
+.cvpic .gp{position:absolute;height:64%;width:auto;right:-3%;bottom:-16%}
+.cvrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#cnt{margin:0;align-self:center;background:#0003;color:#ffe08a;border-radius:16px;padding:2px 14px;font-size:17px;font-weight:700}
+#cnt[hidden]{display:none}
+#cover .tip{text-align:center;font-size:15px;color:#ffd9c4;margin:0}
+
+/* 故事頁 */
+#story{background:var(--paper)}
+.stpic{position:relative;flex:none;background:#000}
+.stpic img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.sttag{position:absolute;left:66px;top:max(16px,env(safe-area-inset-top));background:#0009;color:#fff;border-radius:14px;padding:2px 12px;font-size:15px}
+.stage{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:8px;padding:16px 14px 0;overflow:hidden;background:linear-gradient(#fff6e6,#fde6c4)}
+.who{flex:0 1 auto;min-height:0;max-width:70%;align-self:flex-start;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.who img.k{height:min(22vh,160px)}
+.who img.g{height:min(31vh,235px)}
+.who img{display:block;height:min(26vh,190px);width:auto;max-width:100%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 4px 4px #0003)}
+.who{position:relative}
+.who b{font-size:15px;background:var(--red);color:#fff;border-radius:12px;padding:0 10px;position:absolute;bottom:8px;left:50%;translate:-50% 0;white-space:nowrap;box-shadow:0 2px 4px #0003}
+.stbar{position:relative;z-index:2;box-shadow:0 -3px 8px #0002}
+.bub{position:relative;flex:1;align-self:center;background:#fff;border:3px solid var(--ink);border-radius:22px;padding:14px 16px;font-size:22px;line-height:1.55;box-shadow:0 4px 0 #0002;margin-bottom:24px}
+.bub::before{content:"";position:absolute;left:-14px;bottom:22px;border:10px solid transparent;border-right:14px solid var(--ink)}
+.bub.k{background:#fff2f6}
+.bub.down{order:-1;flex:none;align-self:stretch;margin:0 0 14px;font-size:25px;padding:16px 18px}
+.bub.down::before{left:70px;bottom:-26px;border:12px solid transparent;border-top:14px solid var(--ink)}
+.say{margin:0}
+.stbar{display:flex;gap:10px;padding:12px 14px max(14px,env(safe-area-inset-bottom));background:#fde6c4}
+.stbar .again{flex:none;width:64px;min-height:60px;border-radius:30px;background:#fff;font-size:26px;box-shadow:0 3px 0 #0002}
+.stbar .big{flex:1}
+
+/* 地圖 */
+#map{background:#f4e9c8}
+.mhead{flex:none;display:flex;align-items:center;gap:8px;padding:max(10px,env(safe-area-inset-top)) 110px 8px 66px;background:var(--red);color:#fff;min-height:64px}
+.mhead h2{margin:0;font-size:22px}
+.mhead .st{font-size:15px;color:#ffe2a8;margin-left:auto;white-space:nowrap}
+.mwrap{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;position:relative}
+.min{position:relative;width:100%}
+.min>img{display:block;width:100%}
+.cell{position:absolute;width:9.5%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;display:grid;place-items:center;font-size:clamp(14px,4.4vw,20px);background:#fffbe9e6;border:2px solid #fff;box-shadow:0 2px 4px #0005}
+.cell.lotus{background:#ffe3ec}.cell.quiz{background:#fff2b8}.cell.wave{background:#cfe9ff}.cell.chance{background:#d9f3d2}.cell.fate{background:#e6dbff}
+.cell.st{width:13%;background:radial-gradient(#fff3c4,var(--gold));border:3px solid var(--red);font-size:clamp(18px,6vw,28px)}
+.cell.done::after{content:"✔";position:absolute;right:-6px;top:-6px;width:22px;height:22px;border-radius:50%;background:var(--green);color:#fff;font-size:14px;display:grid;place-items:center}
+.pill{position:absolute;transform:translate(-50%,-50%);background:var(--red);color:#fff;border:2px solid var(--gold);border-radius:999px;font-size:clamp(12px,3.4vw,15px);font-weight:700;display:grid;place-items:center;white-space:nowrap;padding:2px 8px;line-height:1.15;text-align:center;box-shadow:0 2px 5px #0005;border-radius:12px}
+.pill small{display:block;font-size:.78em;color:#ffe08a;font-weight:400}
+.cell{z-index:2}
+.pill.start{background:var(--green)}
+#piece{position:absolute;width:17%;transform:translate(-50%,-88%);transition:left .26s ease,top .26s ease;z-index:5;filter:drop-shadow(0 5px 4px #0006);pointer-events:none}
+#piece.hop{animation:hop .26s ease}
+@keyframes hop{50%{margin-top:-14px}}
+.mbar{flex:none;display:flex;align-items:center;gap:8px;padding:8px 10px max(10px,env(safe-area-inset-bottom));background:var(--red);box-shadow:0 -4px 10px #0003}
+.pet{flex:none;display:flex;align-items:center;gap:2px;background:#fff;border-radius:20px;padding:2px 10px 2px 4px;font-weight:700;color:var(--pink);font-size:18px}
+.pet img{width:30px;height:30px;object-fit:contain}
+.shelf{flex:1;display:grid;grid-template-columns:repeat(6,1fr);gap:3px;background:#0003;border-radius:12px;padding:4px}
+.shelf img{width:100%;aspect-ratio:1;object-fit:contain;filter:brightness(0) opacity(.35)}
+.shelf img.got{filter:none;animation:got .6s ease}
+@keyframes got{50%{transform:scale(1.6)}}
+.mbar .big{flex:none;width:118px;min-height:56px;font-size:22px}
+
+/* 骰子 */
+#dice{position:absolute;inset:0;z-index:40;display:none;place-items:center;background:#0005}
+#dice.on{display:grid}
+.die{width:130px;height:130px;background:#fff;border-radius:24px;box-shadow:inset 0 -8px 0 #ddd,0 12px 30px #0008;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:18px}
+.die i{width:26px;height:26px;border-radius:50%;background:var(--red);place-self:center;visibility:hidden}
+.die i.v{visibility:visible}
+.die.spin{animation:spin .12s linear infinite}
+@keyframes spin{25%{transform:rotate(8deg) scale(1.04)}75%{transform:rotate(-8deg) scale(.97)}}
+#dice p{position:absolute;bottom:22%;margin:0;color:#fff;font-size:28px;font-weight:700;text-shadow:0 2px 6px #000}
+
+/* 對話框／卡片 */
+#modal{position:absolute;inset:0;z-index:50;display:none;align-items:flex-end;background:#0007}
+#modal.on{display:flex}
+.sheet{width:100%;max-height:92%;overflow-y:auto;background:var(--paper);border-radius:26px 26px 0 0;padding:18px 18px max(18px,env(safe-area-inset-bottom));animation:up .25s ease}
+@keyframes up{from{transform:translateY(40%);opacity:0}}
+.sh-row{display:flex;gap:12px;align-items:center}
+.sh-row>img{flex:none;width:82px;height:82px;object-fit:cover;object-position:50% 8%;border-radius:50%;background:#fde6c4;border:3px solid var(--gold);box-shadow:0 2px 6px #0003}
+.sh-row .bub{margin:0 0 0 12px;font-size:21px}
+.sh-pic{display:block;width:46%;margin:6px auto 4px;max-height:28vh;object-fit:contain}
+.sh-btns{display:flex;gap:10px;margin-top:14px}
+.sh-btns .big{flex:1}
+.sh-btns .again{flex:none;width:60px;min-height:60px;border-radius:30px;background:#fff;font-size:24px;box-shadow:0 3px 0 #0002}
+.qtext{font-size:23px;font-weight:700;margin:6px 0 12px;text-align:center}
+.opt{display:flex;gap:8px;margin:10px 0}
+.opt .ans{flex:1;min-height:60px;border-radius:18px;background:#fff;border:3px solid #e7c98f;font-size:23px;font-weight:700;padding:6px 10px}
+.opt .ans.yes{background:#d7f5dc;border-color:var(--green)}
+.opt .ans.no{background:#ffe0e0;border-color:#d34}
+.opt .hear{flex:none;width:52px;border-radius:16px;background:#fff6d8;font-size:22px}
+.card{width:62%;max-width:240px;margin:4px auto;aspect-ratio:2/3;perspective:900px}
+.card .in{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.card.flip .in{transform:rotateY(180deg)}
+.card .f,.card .b{position:absolute;inset:0;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-shadow:0 8px 20px #0005}
+.card .b img{width:100%;height:100%;object-fit:cover}
+.card .f{transform:rotateY(180deg);background:#fff;border:6px solid var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;text-align:center;font-size:19px;line-height:1.5}
+.card .f b{font-size:22px;color:var(--red);margin-bottom:6px}
+.card .f img{width:58%;max-height:38%;object-fit:contain;margin-bottom:4px}
+.card.fate .f{border-color:#8a63c9}.card.fate .f b{color:#6a3fb0}
+.hint{text-align:center;color:#8a6a4a;font-size:16px;margin:6px 0 0}
+
+/* 第①關 */
+#g1{background:radial-gradient(90% 60% at 50% 45%,#fff1e8,#f7c9b8 70%,#e9927c)}
+.ghead{flex:none;display:flex;align-items:center;gap:8px;padding:max(10px,env(safe-area-inset-top)) 110px 8px 66px;background:var(--red);color:#fff;min-height:64px}
+.ghead h2{margin:0;font-size:21px}
+.gstat{flex:none;display:flex;justify-content:space-around;padding:8px;font-size:18px;font-weight:700}
+.gstat span b{font-size:26px;color:var(--red)}
+.garena{flex:1;position:relative;display:grid;place-items:center}
+#ball{position:relative;width:74%;max-width:330px;aspect-ratio:1;background:none;padding:0;border-radius:50%}
+#ball img{width:100%;height:100%;object-fit:contain;pointer-events:none;transition:filter .2s}
+#ball img.a{transform:scale(1.7)}
+#ball svg{position:absolute;inset:8%;width:84%;height:84%;pointer-events:none}
+#ball.shake{animation:shake .14s}
+@keyframes shake{25%{transform:rotate(-5deg) scale(.96)}75%{transform:rotate(5deg) scale(1.02)}}
+#baby{position:absolute;width:80%;max-width:340px;display:none}
+#baby.on{display:block;animation:born .7s cubic-bezier(.3,1.6,.5,1)}
+@keyframes born{from{transform:scale(.2);opacity:0}}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#flash.on{animation:flash .6s}
+@keyframes flash{20%{opacity:1}}
+.gbar{flex:none;margin:0 18px;height:22px;border-radius:11px;background:#fff9;overflow:hidden;border:2px solid #fff}
+.gbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff9a6b,var(--red));transition:width .1s}
+.gtip{flex:none;text-align:center;font-size:20px;font-weight:700;color:var(--red2);padding:8px 0 max(14px,env(safe-area-inset-bottom))}
+.stars{text-align:center;font-size:44px;letter-spacing:6px;margin:0}
+.stars .off{filter:grayscale(1);opacity:.3}
+.res{text-align:center;font-size:19px;margin:4px 0}
+.fly{position:absolute;width:46px;pointer-events:none;z-index:6}
+.sh-pic.wide{width:100%;max-height:none;aspect-ratio:16/9;object-fit:cover;border-radius:16px;margin:12px 0 4px;box-shadow:0 4px 10px #0003}
+.opt .ans.pick{background:#fff2b8;border-color:var(--gold2)}
+
+/* 第③關：混天綾撈寶物 */
+#g3{background:var(--paper)}
+#sea{flex:1;position:relative;overflow:hidden;background:#3d8fb8 url(img/sea.webp) center/cover;touch-action:none;border-top:3px solid var(--gold);border-bottom:3px solid var(--gold)}
+#sea.hurt{animation:shake .3s}
+#rib{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.it{position:absolute;left:0;top:0;pointer-events:none;z-index:2;will-change:transform}
+.it>*{display:block;animation:born .35s cubic-bezier(.3,1.6,.5,1)}
+.it .tr{font-size:42px;line-height:1;padding:10px;border-radius:50%;background:radial-gradient(circle,#fffbe0 0 42%,#fffbe000 70%);filter:drop-shadow(0 3px 3px #0004)}
+.it img{width:100%;filter:drop-shadow(0 4px 4px #0006)}
+.pop{position:absolute;z-index:4;font-weight:700;font-size:28px;color:#fff;text-shadow:0 2px 3px #000a,0 0 6px #000a;pointer-events:none;translate:-50% -50%}
+.pop.bad{color:#ffb3b3}
+#g3 .gstat span b{color:var(--red)}
+
+/* 第④關：蓮花拼拼樂 */
+#g4{background:radial-gradient(90% 60% at 50% 45%,#fff6f8,#ffd9e4 70%,#f5aec4)}
+.parena{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:6px 14px}
+#board{position:relative;width:min(100%,calc(100dvh - 330px),440px);aspect-ratio:1;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);gap:4px;padding:4px;background:#fff;border-radius:16px;box-shadow:0 6px 18px #0003;transition:gap .4s,padding .4s}
+#board.win{gap:0;padding:0;box-shadow:0 0 0 4px var(--gold),0 0 40px 10px #ffd34d}
+.pc{padding:0;border-radius:8px;background:url(img/puzzle.jpg) 0 0/300% 300% no-repeat;transition:transform .15s,box-shadow .15s,border-radius .4s}
+.pc.sel{transform:scale(.9);box-shadow:0 0 0 4px var(--gold),0 6px 12px #0005;z-index:2}
+.pc.ok{box-shadow:inset 0 0 0 2px #ffe58a}
+.pc.swap{animation:swap .25s ease}
+@keyframes swap{50%{transform:scale(.8) rotate(4deg)}}
+#board.win .pc{border-radius:0;box-shadow:none}
+#peekImg{position:absolute;inset:0;width:100%;height:100%;border-radius:16px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:5}
+#peekImg.on{opacity:1}
+.peek{min-height:48px;font-size:18px}
+
+/* 加分關：接水管 */
+#gp{background:linear-gradient(#cfe9ff,#8ec9f0 60%,#5aa6d8)}
+#gp .gstat span b{color:#0b5fa5}
+.pwrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:4px;padding:6px 4px}
+.pend{flex:none;width:44px;display:grid;grid-template-rows:repeat(4,1fr);align-self:center}
+.pend div{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:30px;line-height:1.1;text-align:center}
+.pend small{font-size:13px;font-weight:700;color:#0b4a80}
+.pend .arr{font-size:18px;color:#0b5fa5;animation:tw 1.2s ease-in-out infinite}
+#pgrid{width:min(calc(100% - 92px),calc(100dvh - 260px),380px);aspect-ratio:1;display:grid;grid-template:repeat(4,1fr)/repeat(4,1fr);gap:4px;background:#e7d3b0;padding:4px;border-radius:14px;box-shadow:0 6px 16px #0003}
+.pc2{padding:0;background:#fbf3e3;border-radius:8px;position:relative}
+.pc2 svg{position:absolute;inset:0;width:100%;height:100%;transition:transform .18s ease}
+.pc2 .wl{stroke:#c9a273;transition:stroke .2s}
+.pc2.wet .wl{stroke:#2f9bff}
+#pgrid.win .pc2.wet{animation:got .5s ease}
+
+/* 遊戲關卡選單 */
+#menu{background:linear-gradient(#fff6e6,#fde6c4)}
+.mlist{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.gcard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 14px;border-radius:20px;background:#fff;border:3px solid var(--gold);box-shadow:0 4px 0 var(--gold2);min-height:84px}
+.gcard:active{transform:translateY(3px);box-shadow:0 1px 0 var(--gold2)}
+.gcard .ic{flex:none;width:58px;height:58px;border-radius:50%;background:#fde6c4;display:grid;place-items:center;font-size:32px}
+.gcard .tx{flex:1}
+.gcard b{display:block;font-size:21px;color:var(--red2)}
+.gcard small{display:block;font-size:15px;color:#8a6a4a}
+.gcard .go{flex:none;font-size:22px;color:var(--red)}
+.gcard:disabled{filter:grayscale(1);opacity:.55;box-shadow:none;border-color:#ccc}
+.mnote{text-align:center;color:#8a6a4a;font-size:16px;margin:4px 0 0}
+#menuBtn[hidden]{display:none}
+
+/* 第⑤關：電音三太子跳跳跳 */
+#g5{background:radial-gradient(120% 60% at 50% 0,#5b2a86,#2a1240 60%,#160a24);color:#fff}
+#g5 .gstat{color:#ffe9a0}
+#g5 .gstat span b{color:#fff}
+.dstage{flex:none;display:flex;justify-content:center;align-items:center;gap:10px;padding:4px 0}
+.dancer{width:min(34vh,190px);aspect-ratio:1;border-radius:50%;background:radial-gradient(#fff 55%,#ffe7a8);box-shadow:0 0 0 4px var(--gold),0 0 30px 6px #ff6ad5aa;overflow:hidden;display:grid;place-items:center}
+.dancer img{width:100%;height:100%;object-fit:cover;transition:transform .12s}
+.dancer.hit img{transform:scale(1.08) rotate(-4deg)}
+#judge{position:absolute;left:50%;top:38%;translate:-50% 0;font-size:34px;font-weight:700;color:#fff;text-shadow:0 0 10px #ff4fd8,0 3px 0 #000a;pointer-events:none;opacity:0;z-index:5}
+#judge.on{animation:jg .5s ease}
+@keyframes jg{0%{opacity:0;transform:scale(.5)}30%{opacity:1;transform:scale(1.15)}100%{opacity:0;transform:scale(1)}}
+#lanes{flex:1;min-height:0;position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 10px max(12px,env(safe-area-inset-bottom));touch-action:none}
+.lane{position:relative;border-radius:16px 16px 22px 22px;background:linear-gradient(#ffffff08,#ffffff1f);overflow:hidden;padding:0}
+.lane::after{content:"";position:absolute;left:50%;bottom:22px;width:64px;height:64px;translate:-50% 0;border-radius:50%;border:4px solid var(--c);box-shadow:0 0 14px var(--c)}
+.lane.flash{background:linear-gradient(#ffffff08,var(--c))}
+.note{position:absolute;left:50%;top:0;width:58px;height:58px;margin-left:-29px;border-radius:50%;background:var(--c);display:grid;place-items:center;font-size:30px;color:#fff;box-shadow:0 0 12px var(--c),inset 0 -4px 0 #0003;pointer-events:none;will-change:transform}
+
+/* 第②關：法寶翻翻牌 */
+#g2{background:radial-gradient(90% 60% at 50% 45%,#fffbe8,#f6e3a8 70%,#e9c46a)}
+#mboard{width:min(100%,calc((100dvh - 215px) * .5625),420px);display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mc{position:relative;aspect-ratio:3/4;padding:0;background:none;perspective:700px}
+.mc .in{position:absolute;inset:0;transition:transform .45s;transform-style:preserve-3d}
+.mc.up .in{transform:rotateY(180deg)}
+.mc .b,.mc .f{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-shadow:0 3px 8px #0004}
+.mc .b{background:url(img/cardback.webp) center/cover}
+.mc .f{transform:rotateY(180deg);background:#fff;border:3px solid var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px}
+.mc .f img{width:78%;height:66%;object-fit:contain}
+.mc .f span{font-size:clamp(13px,3.8vw,17px);font-weight:700;color:var(--red2);white-space:nowrap}
+.mc.got .f{border-color:var(--green);background:#eefbea;animation:got .5s ease}
+.mc.miss .f{border-color:#d34}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <button id="homeBtn" class="chip" hidden aria-label="回到主頁" title="回到主頁">🏠</button>
+  <button id="zyBtn" class="chip" aria-pressed="false" title="打開或關掉注音">ㄅ 注音</button>
+
+  <section id="cover" class="scr on">
+    <h1>哪吒大冒險</h1>
+    <p class="sub">跟著小可愛和阿公，認識三太子</p>
+    <p id="cnt" hidden></p>
+    <div class="hero" id="hero">
+      <div class="rays"></div><div class="halo"></div>
+      <button class="nz" id="nzBtn" aria-label="點一下哪吒"><img src="img/nezha.webp" alt="踩著風火輪的三太子哪吒"></button>
+    </div>
+    <button id="goBtn" class="big" disabled>載入中…</button>
+    <button class="big2" id="menuBtn" hidden>🎮 遊戲關卡</button>
+    <a class="big2" href="https://youtu.be/OwwbfFBnZUA" target="_blank" rel="noopener">🎬 看三太子影片（YouTube）</a>
+    <p class="tip">🔊 請打開聲音，阿公會念故事給你聽</p>
+  </section>
+
+  <section id="story" class="scr">
+    <div class="stpic"><img id="stImg" alt=""><span class="sttag" id="stTag"></span></div>
+    <div class="stage">
+      <div class="who"><img id="stWho" alt=""><b id="stName"></b></div>
+      <div class="bub" id="stBub"><p class="say" id="stSay"></p></div>
+    </div>
+    <div class="stbar">
+      <button class="again" id="stAgain" aria-label="再聽一次">🔊</button>
+      <button class="big" id="stNext">下一句 ▶</button>
+    </div>
+  </section>
+
+  <section id="map" class="scr">
+    <div class="mhead"><h2>冒險地圖</h2><a class="chip yt" href="https://youtu.be/OwwbfFBnZUA" target="_blank" rel="noopener">🎬 影片</a></div>
+    <div class="mwrap" id="mWrap"><div class="min" id="mIn"><img src="img/map.webp" alt="從城門走到臺灣廟宇的冒險地圖"><img id="piece" src="img/piece.webp" alt="哪吒棋子"></div></div>
+    <div class="mbar">
+      <div class="pet" title="蓮花瓣"><img src="img/petal.webp" alt="蓮花瓣"><span id="pN">0</span></div>
+      <div class="shelf" id="shelf"></div>
+      <button class="big" id="rollBtn">🎲 擲骰子</button>
+    </div>
+  </section>
+
+  <section id="g1" class="scr">
+    <div class="ghead"><h2>第①關 肉球啵啵啵</h2></div>
+    <div class="gstat"><span>⏱ <b id="gT">0.0</b> 秒</span><span>🏆 最快 <b id="gBest">—</b></span></div>
+    <div class="garena">
+      <button id="ball" aria-label="點肉球"><img id="ballImg" src="img/ball.webp" alt=""><svg viewBox="0 0 100 100" id="crk"></svg></button>
+      <img id="baby" src="img/baby.webp" alt="哪吒寶寶">
+      <div id="flash"></div>
+    </div>
+    <div class="gbar"><i id="gBar"></i></div>
+    <div class="gtip" id="gTip">快點肉球！👆</div>
+  </section>
+
+  <section id="g3" class="scr">
+    <div class="ghead"><h2>第③關 混天綾撈寶物</h2></div>
+    <div class="gstat"><span>🐚 <b id="g3N">0</b> 個</span><span>⏱ <b id="g3T">30</b> 秒</span><span>🏆 最多 <b id="g3Best">—</b></span></div>
+    <div id="sea"><canvas id="rib"></canvas></div>
+    <div class="gtip" id="g3Tip">手指在海裡滑一滑！👆</div>
+  </section>
+
+  <section id="gp" class="scr">
+    <div class="ghead"><h2>🌊 加分關 接水管</h2></div>
+    <div class="gstat"><span>⏱ 剩 <b id="gpT">40</b> 秒</span><span>👆 轉了 <b id="gpM">0</b> 次</span></div>
+    <div class="pwrap">
+      <div class="pend" id="pIn"></div>
+      <div id="pgrid"></div>
+      <div class="pend" id="pOut"></div>
+    </div>
+    <div class="gtip" id="gpTip">點水管會轉，接成一條水路！</div>
+  </section>
+
+  <section id="menu" class="scr">
+    <div class="ghead"><h2>🎮 遊戲關卡</h2></div>
+    <div class="mlist" id="mList"></div>
+  </section>
+
+  <section id="g5" class="scr">
+    <div class="ghead"><h2>第⑤關 電音跳跳跳</h2></div>
+    <div class="gstat"><span>🎵 <b id="g5N">0</b> 拍</span><span>🔥 連續 <b id="g5C">0</b></span><span>🏆 最多 <b id="g5Best">—</b></span></div>
+    <div class="dstage"><div class="dancer" id="dancer"><img id="danceImg" src="img/dance1.webp" alt="電音三太子"></div></div>
+    <div id="lanes">
+      <button class="lane" style="--c:#ff4fa3" data-l="0" aria-label="左邊"></button>
+      <button class="lane" style="--c:#ffc21a" data-l="1" aria-label="中間"></button>
+      <button class="lane" style="--c:#36c4ff" data-l="2" aria-label="右邊"></button>
+      <div id="judge"></div>
+    </div>
+  </section>
+
+  <section id="g2" class="scr">
+    <div class="ghead"><h2>第②關 法寶翻翻牌</h2></div>
+    <div class="gstat"><span>⏱ <b id="g2T">0</b> 秒</span><span>👆 翻了 <b id="g2M">0</b> 次</span><span>🏆 最少 <b id="g2Best">—</b></span></div>
+    <div class="parena"><div id="mboard"></div></div>
+    <div class="gtip" id="g2Tip">翻兩張一樣的牌！</div>
+  </section>
+
+  <section id="g4" class="scr">
+    <div class="ghead"><h2>第④關 蓮花拼拼樂</h2></div>
+    <div class="gstat"><span>⏱ <b id="g4T">0</b> 秒</span><span>👆 <b id="g4M">0</b> 步</span><span>🏆 最快 <b id="g4Best">—</b></span></div>
+    <div class="parena">
+      <div id="board"><img id="peekImg" src="img/puzzle.jpg" alt="拼好的樣子"></div>
+      <button class="chip peek" id="peekBtn">👀 偷看拼好的樣子</button>
+    </div>
+    <div class="gtip" id="g4Tip">點一塊，再點另一塊，就會交換！</div>
+  </section>
+
+  <div id="dice"><div class="die" id="die"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><p id="diceTxt"></p></div>
+  <div id="modal"><div class="sheet" id="sheet"></div></div>
+  <div id="ask" role="dialog" aria-modal="true"><div class="box"><p>要回到主頁嗎？</p><small>這次的冒險會重新開始喔</small><div class="row"><button class="no" id="askNo">繼續玩</button><button class="big" id="askYes">回主頁</button></div></div></div>
+</div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem('nezha_' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('nezha_' + k, JSON.stringify(v)); } catch {} }
+};
+
+/* ---------- 資料 ---------- */
+let L = {}, Z = {}, QUIZ = [], zy = LS.get('zy', false);
+const NAME = { g: '阿公', k: '小可愛' };
+const TR = [['ring','乾坤圈'],['hun','混天綾'],['lotus','蓮花'],['wheel','風火輪'],['spear','火尖槍'],['tower','寶塔']];
+
+/* 一句話 → HTML（有注音時每個字旁邊加直排注音） */
+function fmt(id, raw) {
+  const text = raw != null ? raw : (L[id] ? L[id].text : '');
+  if (zy && Z[id]) {
+    // 標點黏在前一個字後面，避免一個逗號自己掉到下一行
+    const units = [];
+    for (const [c, z] of Z[id]) {
+      if (c === '\n') { units.push('<br>'); continue; }
+      const h = cell(c, z);
+      if (!z && units.length && units[units.length - 1] !== '<br>') units[units.length - 1] += h; else units.push(h);
+    }
+    return units.map(u => u === '<br>' ? u : `<span class="nw">${u}</span>`).join('');
+  }
+  return esc(text).replace(/\n/g, '<br>');
+}
+function cell(c, z) {
+      if (!z) return esc(c);
+      let light = '', tone = '';
+      if (z[0] === '˙') { light = '˙'; z = z.slice(1); }
+      if (/[ˊˇˋ]$/.test(z)) { tone = z.slice(-1); z = z.slice(0, -1); }
+      return `<span class="zc">${esc(c)}<span class="zy">${light ? '<span class="l">˙</span>' : ''}${[...z].map(x => `<span>${x}</span>`).join('')}${tone ? `<span class="t">${tone}</span>` : ''}</span></span>`;
+}
+function refreshZy() {
+  document.body.classList.toggle('zon', zy);
+  $('#zyBtn').setAttribute('aria-pressed', zy);
+  document.querySelectorAll('[data-zid]').forEach(el => { el.innerHTML = fmt(el.dataset.zid, el.dataset.raw); });
+}
+function zspan(id, tag = 'span', cls = '') { return `<${tag} class="${cls}" data-zid="${esc(id)}">${fmt(id)}</${tag}>`; }
+
+/* ---------- 聲音 ---------- */
+const au = new Audio();
+let auDone = null;
+function say(id) {
+  return new Promise(res => {
+    if (auDone) auDone();
+    auDone = res;
+    au.onended = au.onerror = () => { auDone = null; res(); };
+    au.src = 'audio/' + id + '.mp3';
+    const p = au.play();
+    if (p) p.catch(() => { auDone = null; res(); });
+  });
+}
+function hush() { au.pause(); if (auDone) { const r = auDone; auDone = null; r(); } }
+let ac;
+function sfx(kind) {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === 'suspended') ac.resume();
+    const seq = { tick: [[880, .03, 'square']], hop: [[520, .1, 'sine', 820]], pop: [[300, .16, 'sine', 1300]],
+      win: [[523, .12], [659, .12], [784, .12], [1046, .3]], bad: [[330, .25, 'sine', 160]], tap: [[260 + Math.random() * 120, .06, 'triangle', 160]] }[kind];
+    let t = ac.currentTime;
+    for (const [f, d, type = 'triangle', f2] of seq) {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+      g.gain.setValueAtTime(.18, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + .02); t += d * .9;
+    }
+  } catch {}
+}
+
+/* ---------- 畫面切換 ---------- */
+function show(id) { document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === id)); $('#homeBtn').hidden = id === 'cover'; }
+
+/* ---------- 對話框（回傳 Promise，按按鈕才繼續） ---------- */
+function modal(html, onOpen) {
+  return new Promise(res => {
+    $('#sheet').innerHTML = html;
+    $('#modal').classList.add('on');
+    const close = v => { $('#modal').classList.remove('on'); hush(); res(v); };
+    onOpen && onOpen(close);
+  });
+}
+function avatar(who, id) {
+  if (who === 'g') return 'img/gramps_face.webp'; // 對話框圓形頭像用胸口以上的版本
+  return { m_lotus: 'img/kid_cheer.webp', m_right: 'img/kid_cheer.webp', m_fate: 'img/kid_think.webp', c_right: 'img/kid_cheer.webp' }[id] || 'img/kid_happy.webp';
+}
+function talk(id, { pic, wide, btn = '好！', extra = '', extraId } = {}) {
+  const ln = L[id];
+  return modal(`<div class="sh-row"><img src="${avatar(ln.who, id)}" alt="${NAME[ln.who]}"><div class="bub ${ln.who}">${zspan(id, 'p', 'say')}${extra}</div></div>
+    ${pic ? `<img class="sh-pic${wide ? ' wide' : ''}" src="${pic}" alt="">` : ''}
+    <div class="sh-btns"><button class="again" aria-label="再聽一次">🔊</button><button class="big ok">${btn}</button></div>`,
+    close => {
+      const play = async () => { await say(id); if (extraId) await say(extraId); };
+      play();
+      $('#sheet .again').onclick = play;
+      $('#sheet .ok').onclick = () => close();
+    });
+}
+
+/* ---------- 故事播放 ---------- */
+const KIDPIC = { o1: 'kid_wow', o3: 'kid_cheer', s1_3: 'kid_wow', g1_win: 'kid_cheer', s2_4: 'kid_think', s2_8: 'kid_cheer', s3_3: 'kid_cheer', s4_4: 'kid_think', s5_6: 'kid_cheer' };
+function story(ids, img, tag, lastBtn = '好！出發 ▶') {
+  return new Promise(res => {
+    let i = 0;
+    show('story');
+    $('#stImg').src = 'img/' + img; $('#stTag').textContent = tag;
+    const render = () => {
+      const id = ids[i], ln = L[id];
+      $('#stWho').src = ln.who === 'g' ? 'img/gramps.webp' : `img/${KIDPIC[id] || 'kid_happy'}.webp`;
+      $('#stWho').className = ln.who;
+      $('#stName').textContent = NAME[ln.who];
+      $('#stBub').className = 'bub down ' + ln.who;
+      const p = $('#stSay'); p.dataset.zid = id; p.innerHTML = fmt(id);
+      $('#stNext').textContent = i === ids.length - 1 ? lastBtn : '下一句 ▶';
+      say(id);
+    };
+    $('#stAgain').onclick = () => say(ids[i]);
+    $('#stNext').onclick = () => { sfx('tick'); i++; if (i < ids.length) render(); else { hush(); res(); } };
+    render();
+  });
+}
+
+/* ---------- 冒險地圖 ---------- */
+const MW = 768, MH = 1376;
+const P = [[300,1335],[405,1280],[512,1249],[579,1181],[596,1096],[576,1018],[516,957],[431,929],[349,922],[271,896],[270,810],[357,773],[433,757],[499,670],[574,622],[512,506],[395,462],[306,449],[229,409],[294,347],[395,316],[461,264]];
+const TYPE = [null,'lotus','quiz','st','chance','lotus','quiz','wave','fate','st','lotus','chance','quiz','wave','st','fate','quiz','chance','st','lotus','fate','st'];
+const EMO = { lotus: '🌸', quiz: '❓', wave: '🌊', chance: '🍀', fate: '🔮' };
+const ST = { 3: ['🏯', 1, '城門'], 9: ['🏖️', 2, '海邊'], 14: ['🪷', 3, '荷花池'], 18: ['🚩', 4, '草原'], 21: ['🏮', 5, '臺灣廟宇'] };
+// 蓋住 AI 圖上原本的字：[中心x, 中心y, 寬, 高]
+const LABEL = { 3: [137,1032,86,46], 9: [140,832,92,46], 14: [125,607,150,46], 18: [117,392,86,46], 21: [561,256,150,48] };
+let G;
+function fresh() { return { pos: 0, petals: 0, tr: [], cleared: {}, rolls: 0, t0: 0 }; }
+const pct = (x, y) => `left:${x / MW * 100}%;top:${y / MH * 100}%`;
+function buildMap() {
+  const box = $('#mIn');
+  box.querySelectorAll('.cell,.pill').forEach(e => e.remove());
+  let h = `<span class="pill start" style="${pct(P[0][0], P[0][1] + 18)}">出發</span>`;
+  for (let i = 1; i < P.length; i++) {
+    const t = TYPE[i], [x, y] = P[i];
+    h += `<span class="cell ${t}${G.cleared[i] ? ' done' : ''}" style="${pct(x, y)}">${t === 'st' ? ST[i][0] : EMO[t]}</span>`;
+  }
+  for (const k in LABEL) {
+    const [x, y, w, hh] = LABEL[k];
+    h += `<span class="pill" style="${pct(x, y)};min-width:${w / MW * 100}%;min-height:${hh / MH * 100}%"><small>第${ST[k][1]}站</small>${ST[k][2]}</span>`;
+  }
+  box.insertAdjacentHTML('beforeend', h);
+  $('#shelf').innerHTML = TR.map(([k, n]) => `<img src="img/t_${k}.webp" alt="${n}" title="${n}" class="${G.tr.includes(k) ? 'got' : ''}" data-k="${k}">`).join('');
+  $('#pN').textContent = G.petals;
+  place(false);
+}
+function place(scroll = true) {
+  const [x, y] = P[G.pos], pc = $('#piece');
+  pc.style.left = x / MW * 100 + '%'; pc.style.top = y / MH * 100 + '%';
+  pc.classList.remove('hop'); void pc.offsetWidth; pc.classList.add('hop');
+  const w = $('#mWrap'), top = y / MH * $('#mIn').clientHeight - w.clientHeight * .55;
+  w.scrollTo({ top, behavior: scroll ? 'smooth' : 'auto' });
+}
+const floor = () => Math.max(0, ...Object.keys(G.cleared).map(Number));
+async function walk(n) {
+  const d = Math.sign(n);
+  for (let s = 0; s < Math.abs(n); s++) {
+    const nx = G.pos + d;
+    if (nx < floor() || nx > 21) break;
+    G.pos = nx; place(); sfx('hop'); await sleep(330);
+    if (d > 0 && TYPE[G.pos] === 'st' && !G.cleared[G.pos]) break; // 關卡格一定要停
+  }
+}
+function addPetals(k) {
+  G.petals += k; $('#pN').textContent = G.petals;
+  const r = $('.pet').getBoundingClientRect(), a = $('#app').getBoundingClientRect();
+  for (let i = 0; i < k; i++) {
+    const f = document.createElement('img'); f.src = 'img/petal.webp'; f.className = 'fly';
+    f.style.left = a.width / 2 - 23 + 'px'; f.style.top = a.height / 2 + 'px'; $('#app').append(f);
+    f.animate([{ transform: 'scale(1.6)' }, { transform: `translate(${r.left - a.left - a.width / 2 + 20}px,${r.top - a.top - a.height / 2}px) scale(.6)`, opacity: .3 }], { duration: 800, delay: i * 120, easing: 'ease-in', fill: 'forwards' }).onfinish = () => f.remove();
+  }
+}
+function getTr(k) { if (!G.tr.includes(k)) G.tr.push(k); const im = $(`#shelf img[data-k="${k}"]`); im && im.classList.add('got'); }
+
+/* 骰子：畫點點 */
+const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+function face(n) { [...$('#die').children].forEach((p, i) => p.classList.toggle('v', PIPS[n].includes(i))); }
+async function rollDice() {
+  $('#dice').classList.add('on'); $('#diceTxt').textContent = '';
+  const die = $('#die'); die.classList.add('spin');
+  for (let i = 0; i < 12; i++) { face(1 + Math.floor(Math.random() * 6)); sfx('tick'); await sleep(60 + i * 8); }
+  die.classList.remove('spin');
+  const n = 1 + Math.floor(Math.random() * 6); face(n);
+  $('#diceTxt').textContent = `走 ${n} 步！`; sfx('pop');
+  await sleep(900); $('#dice').classList.remove('on');
+  return n;
+}
+
+let busy = false;
+async function roll() {
+  if (busy) return; busy = true; $('#rollBtn').disabled = true;
+  if (!G.t0) G.t0 = Date.now();
+  G.rolls++;
+  const n = await rollDice();
+  await walk(n);
+  let again = await land();
+  while (again === 'again') { again = null; const m = await rollDice(); await walk(m); again = await land(); }
+  busy = false; $('#rollBtn').disabled = false;
+}
+async function land(fromCard) {
+  const t = TYPE[G.pos];
+  if (t === 'st' && !G.cleared[G.pos]) return station(G.pos);
+  if (fromCard || !t || t === 'st') return;
+  if (t === 'lotus') { sfx('win'); addPetals(1); await talk('m_lotus', { pic: 'img/petal.webp' }); }
+  else if (t === 'wave') { sfx('bad'); const ok = await gamePipe(); unlock('gamePipe'); show('map'); if (!ok) { await talk('w_fail'); await walk(-1); } }
+  else if (t === 'quiz') { if (await quiz()) { await walk(1); return land(true); } }
+  else if (t === 'chance' || t === 'fate') return card(t);
+}
+
+/* 抽卡（有合適插圖的卡片放小圖） */
+const CPIC = { ch3: 't_hun', ch4: 'petal', ch5: 'gramps', ch6: 'techno', ft4: 'kid_cheer', ft6: 't_ring' };
+async function card(kind) {
+  // 樣品先拿掉 ch2（衝浪小遊戲正式版才有）
+  const pool = kind === 'chance' ? ['ch1', 'ch3', 'ch4', 'ch5', 'ch6'] : ['ft1', 'ft2', 'ft3', 'ft4', 'ft5', 'ft6'];
+  const id = pool[Math.floor(Math.random() * pool.length)], ln = L[id];
+  const title = kind === 'chance' ? '🍀 機會卡' : '🔮 命運卡';
+  await modal(`<p class="qtext">${zspan(kind === 'chance' ? 'm_chance' : 'm_fate')}</p>
+    <div class="card ${kind}"><div class="in"><div class="b"><img src="img/${kind}.webp" alt="${title}背面"></div><div class="f">${CPIC[id] ? `<img src="img/${CPIC[id]}.webp" alt="">` : ''}<b>${title}</b>${zspan(id)}</div></div></div>
+    <p class="hint">👆 點卡片翻開</p>
+    <div class="sh-btns"><button class="again" aria-label="再聽一次">🔊</button><button class="big ok" disabled>好！</button></div>`,
+    close => {
+      say(kind === 'chance' ? 'm_chance' : 'm_fate');
+      const c = $('#sheet .card');
+      c.onclick = () => { if (c.classList.contains('flip')) return; c.classList.add('flip'); sfx('pop'); $('#sheet .hint').textContent = ''; $('#sheet .ok').disabled = false; say(id); };
+      $('#sheet .again').onclick = () => c.classList.contains('flip') ? say(id) : say(kind === 'chance' ? 'm_chance' : 'm_fate');
+      $('#sheet .ok').onclick = () => close();
+    });
+  if (ln.lotus) { sfx('win'); addPetals(ln.lotus); await sleep(700); }
+  if (ln.again) return 'again';
+  if (ln.quiz) { const ok = await quiz(true); if (!ok) await walk(ln.quiz); return; }
+  if (ln.pipe) { const ok = await gamePipe(); unlock('gamePipe'); show('map'); if (!ok) { await talk('w_fail'); await walk(ln.pipe); } return; }
+  if (ln.move) { await walk(ln.move); if (ln.move > 0) return land(true); }
+}
+
+/* 問答：題目隨機、三個選項每次重新洗牌 */
+let qBag = [];
+function quiz(noBonus) {
+  if (!qBag.length) qBag = QUIZ.map(q => q.id).sort(() => Math.random() - .5);
+  const qid = qBag.pop();
+  const opts = [qid + '_a', qid + '_o1', qid + '_o2'].sort(() => Math.random() - .5);
+  return modal(`<p class="qtext">❓ ${zspan(qid)}</p>
+    ${opts.map(o => `<div class="opt"><button class="ans" data-o="${o}">${zspan(o)}</button><button class="hear" data-o="${o}" aria-label="聽這個選項">🔊</button></div>`).join('')}
+    <div class="sh-btns"><button class="again" aria-label="再聽一次題目">🔊</button><button class="big ok" style="visibility:hidden">好！</button></div>`,
+    close => {
+      say(qid);
+      let done = false, right = false;
+      $('#sheet .again').onclick = () => say(qid);
+      $('#sheet').querySelectorAll('.hear').forEach(b => b.onclick = () => say(b.dataset.o));
+      $('#sheet').querySelectorAll('.ans').forEach(b => b.onclick = async () => {
+        if (done) return; done = true;
+        right = b.dataset.o.endsWith('_a');
+        $('#sheet').querySelector(`.ans[data-o="${qid}_a"]`).classList.add('yes');
+        const okBtn = $('#sheet .big.ok');
+        if (right) { sfx('win'); okBtn.textContent = noBonus ? '答對了！不用後退 ▶' : '答對了！多走一步 ▶'; if (!noBonus) say('m_right'); }
+        okBtn.style.visibility = 'visible';
+        if (!right) { b.classList.add('no'); sfx('bad'); okBtn.textContent = '知道了 ▶'; await say('m_wrong'); if ($('#modal').classList.contains('on')) say(qid + '_a'); }
+      });
+      $('#sheet .big.ok').onclick = () => close(right);
+    });
+}
+
+/* 關卡 */
+async function station(n) {
+  if (n === 3) {
+    await story(['s1_1', 's1_2', 's1_3', 's1_4'], 'story2.jpg', '第1站　城門');
+    await game1(); unlock('game1');
+    G.cleared[3] = true; getTr('ring');
+    show('map'); buildMap();
+    await talk('m_roll', { btn: '🎲 繼續冒險' });
+    return;
+  }
+  if (n === 9) {
+    const tag = '第2站　海邊';
+    await story(['s2_1'], 'story3.jpg', tag, '換我玩！▶');
+    await game3(); unlock('game3');
+    getTr('hun');
+    await story(['s2_2'], 'story3.jpg', tag, '我來猜 ▶');
+    await guess('c1_q', 'c1_a', 'c1_b', 'c1_if', 'if_friend.webp');
+    await story(['s2_3', 's2_4'], 'story5.jpg', tag, '下一句 ▶');
+    await story(['s2_5'], 'story4.jpg', tag, '我來猜 ▶');
+    await guess('c2_q', 'c2_a', 'c2_b', 'c2_if', 'if_hide.webp');
+    await story(['s2_6', 's2_7', 's2_8'], 'story5-1.jpg', tag);
+    G.cleared[9] = true;
+    show('map'); buildMap();
+    await talk('m_roll', { btn: '🎲 繼續冒險' });
+    return;
+  }
+  if (n === 14) {
+    const tag = '第3站　荷花池';
+    await story(['s3_1'], 'story6.jpg', tag, '換我拼！▶');
+    await game4(); unlock('game4');
+    getTr('lotus');
+    await story(['s3_2', 's3_3'], 'story6-1.jpg', tag);
+    G.cleared[14] = true;
+    show('map'); buildMap();
+    await talk('m_roll', { btn: '🎲 繼續冒險' });
+    return;
+  }
+  if (n === 18) {
+    const tag = '第4站　草原';
+    await story(['s4_1'], 'story7.jpg', tag, '下一句 ▶');
+    await story(['s4_2'], 'story7-1.jpg', tag, '下一句 ▶');
+    sfx('win'); getTr('tower');
+    await modal(`<img class="sh-pic" src="img/t_tower.webp" alt="玲瓏寶塔" style="width:34%">
+      <p class="res"><b>得到法寶：玲瓏寶塔！</b></p>
+      <div class="sh-btns"><button class="big ok">我來猜 ▶</button></div>`, close => { $('#sheet .ok').onclick = () => close(); });
+    await guess('c3_q', 'c3_a', 'c3_b', 'c3_if', 'if_angry.webp');
+    await story(['s4_3', 's4_4'], 'story7-3.jpg', tag, '換我玩！▶');
+    await game2(); unlock('game2');
+    getTr('wheel');
+    await story(['s4_5'], 'story8.jpg', tag, '下一句 ▶');
+    await story(['s4_6'], 'story8-1.jpg', tag);
+    G.cleared[18] = true;
+    show('map'); buildMap();
+    await talk('m_roll', { btn: '🎲 繼續冒險' });
+    return;
+  }
+  if (n === 21) {
+    const tag = '第5站　臺灣廟宇';
+    await story(['s5_1'], 'story9.jpg', tag, '下一句 ▶');
+    await story(['s5_2', 's5_3'], 'story9-1.jpg', tag, '下一句 ▶');
+    await story(['s5_4'], 'story9.jpg', tag, '下一句 ▶');
+    await story(['s5_5', 's5_6'], 'story10.jpg', tag, '我也要跳！▶');
+    await game5(); unlock('game5');
+    getTr('spear');
+    G.cleared[21] = true;
+    return finale();
+  }
+  // 其他還沒做的站
+  const sec = Math.round((Date.now() - G.t0) / 1000);
+  say('e3');
+  await modal(`<div class="sh-row"><img src="img/kid_cheer.webp" alt="小可愛"><div class="bub k"><p class="say">走到第${ST[n][1]}站「${ST[n][2]}」了！<br>樣品就玩到這裡囉。</p></div></div>
+    <p class="res">🎲 擲了 <b>${G.rolls}</b> 次骰子　⏱ ${Math.floor(sec / 60)} 分 ${sec % 60} 秒　🌸 ${G.petals} 片</p>
+    <p class="hint">${NEXT[n] || ''}</p>
+    <div class="sh-btns"><button class="big ok">🔄 再玩一次</button></div>
+    <div class="cvrow" style="margin-top:12px"><a class="chip" href="https://youtu.be/OwwbfFBnZUA" target="_blank" rel="noopener">🎬 看三太子影片</a></div>`,
+    close => { $('#sheet .ok').onclick = () => close(); });
+  G = fresh(); buildMap(); show('cover');
+}
+
+/* 猜猜哪吒會怎麼做：猜中原著送蓮花瓣；選另一個就看「如果…」小劇場。之後都接真正的故事 */
+async function guess(q, real, alt, ifId, ifPic) {
+  const opts = [real, alt].sort(() => Math.random() - .5);
+  const pick = await modal(`<div class="sh-row"><img src="img/kid_think.webp" alt="小可愛"><div class="bub k">${zspan(q, 'p', 'say')}</div></div>
+    <div style="height:8px"></div>
+    ${opts.map(o => `<div class="opt"><button class="ans" data-o="${o}">${zspan(o)}</button><button class="hear" data-o="${o}" aria-label="聽這個選項">🔊</button></div>`).join('')}
+    <div class="sh-btns"><button class="again" aria-label="再聽一次題目">🔊</button><p class="hint" style="flex:1;align-self:center;margin:0">👆 選一個你猜的答案</p></div>`,
+    close => {
+      say(q);
+      let done = false;
+      $('#sheet .again').onclick = () => say(q);
+      $('#sheet').querySelectorAll('.hear').forEach(b => b.onclick = () => say(b.dataset.o));
+      $('#sheet').querySelectorAll('.ans').forEach(b => b.onclick = () => {
+        if (done) return; done = true;
+        b.classList.add('pick'); sfx('pop');
+        setTimeout(() => close(b.dataset.o), 450);
+      });
+    });
+  if (pick === real) { sfx('win'); addPetals(1); await talk('c_right', { pic: 'img/petal.webp', btn: '看真正的故事 ▶' }); }
+  else await talk(ifId, { pic: 'img/' + ifPic, wide: true, btn: '那真正的哪吒呢？▶' });
+}
+
+/* 第③關：混天綾撈寶物（手指拖著混天綾在海裡撈寶物，碰到蝦兵蟹將會掉一個） */
+const TREASURE = [['🐚', 1], ['🐚', 1], ['⭐', 1], ['🦪', 1], ['💎', 2]];
+function game3() {
+  return new Promise(async res => {
+    show('g3');
+    const A = $('#sea'), cv = $('#rib'), cx = cv.getContext('2d');
+    A.querySelectorAll('.it,.pop').forEach(e => e.remove());
+    let W = 0, H = 0;
+    const fit = () => { W = A.clientWidth; H = A.clientHeight; const d = devicePixelRatio || 1; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); };
+    const best = LS.get('best_g3', null);
+    $('#g3Best').textContent = best == null ? '—' : best;
+    $('#g3N').textContent = '0'; $('#g3T').textContent = '30';
+    $('#g3Tip').textContent = '手指在海裡滑一滑！👆';
+    cx.clearRect(0, 0, cv.width, cv.height);
+    await talk('g3_intro', { btn: '開始！' });
+    fit(); addEventListener('resize', fit);
+
+    let n = 0, run = true, tip = null, trail = [], hurtUntil = 0, items = [], nextSpawn = 0, raf = 0;
+    const t0 = performance.now(), DUR = 30000;
+    let last = t0;
+    const pos = e => { const r = A.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+
+    function popText(x, y, txt, bad) {
+      const p = document.createElement('span'); p.className = 'pop' + (bad ? ' bad' : ''); p.textContent = txt;
+      p.style.left = x + 'px'; p.style.top = y + 'px'; A.append(p);
+      p.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-50px)', opacity: 0 }], { duration: 800, easing: 'ease-out' }).onfinish = () => p.remove();
+    }
+    function spawn(now) {
+      const el = document.createElement('div'); el.className = 'it';
+      const elapsed = (now - t0) / DUR;
+      if (Math.random() < .26 + .2 * elapsed) {
+        // 蝦兵蟹將：從左邊或右邊游過去
+        const crab = Math.random() < .5, fromL = Math.random() < .5, s = Math.min(W * .26, 120);
+        el.innerHTML = `<img src="img/${crab ? 'crab' : 'shrimp'}.webp" alt="">`; el.style.width = s + 'px';
+        const sp = W * (.2 + Math.random() * .15) * (1 + elapsed * .6);
+        items.push({ el, bad: true, x: fromL ? -s / 2 : W + s / 2, y: H * (.12 + Math.random() * .76), vx: fromL ? sp : -sp, s, r: s * .36, born: now, life: 1e9 });
+      } else {
+        const [emo, val] = TREASURE[Math.floor(Math.random() * TREASURE.length)];
+        el.innerHTML = `<span class="tr">${emo}</span>`;
+        items.push({ el, bad: false, val, x: W * (.12 + Math.random() * .76), y: H * (.1 + Math.random() * .8), vx: (Math.random() - .5) * 16, s: 62, r: 36, born: now, life: 3400 });
+      }
+      A.append(el);
+    }
+    // 線段 a→b 有沒有碰到圓心 c、半徑 r
+    function touch(a, b, c, r) {
+      const dx = b.x - a.x, dy = b.y - a.y, L2 = dx * dx + dy * dy;
+      const t = L2 ? Math.max(0, Math.min(1, ((c.x - a.x) * dx + (c.y - a.y) * dy) / L2)) : 0;
+      const px = a.x + t * dx - c.x, py = a.y + t * dy - c.y;
+      return px * px + py * py < r * r;
+    }
+    function sweep(a, b) {
+      const now = performance.now();
+      for (const it of items) {
+        if (it.dead || !touch(a, b, it, it.r)) continue;
+        if (it.bad) {
+          if (now < hurtUntil) continue;
+          hurtUntil = now + 1000; it.vx *= -2.2;
+          const lost = n > 0; if (lost) n--;
+          sfx('bad'); popText(it.x, it.y - 30, lost ? '−1' : '撞到了！', true);
+          A.classList.remove('hurt'); void A.offsetWidth; A.classList.add('hurt');
+          $('#g3Tip').textContent = '哎呀！被蝦兵蟹將撞到了！';
+        } else {
+          it.dead = true; n += it.val; sfx('pop'); popText(it.x, it.y, '+' + it.val);
+          it.el.remove();
+          $('#g3Tip').textContent = it.val > 1 ? '哇！是珍珠寶石，加 2 個！' : '撈到寶物了！';
+        }
+        $('#g3N').textContent = n;
+      }
+      items = items.filter(i => !i.dead);
+    }
+    A.onpointerdown = e => { if (!run) return; e.preventDefault(); try { A.setPointerCapture(e.pointerId); } catch {} tip = pos(e); trail.push({ ...tip, t: performance.now() }); sweep(tip, tip); };
+    A.onpointermove = e => {
+      if (!run || !tip) return;
+      const p = pos(e); sweep(tip, p); tip = p; trail.push({ ...p, t: performance.now() });
+    };
+    A.onpointerup = A.onpointercancel = () => { tip = null; };
+
+    function drawRibbon(now) {
+      cx.clearRect(0, 0, W, H);
+      trail = trail.filter(p => now - p.t < 420);
+      if (trail.length < 2) return;
+      const hurt = now < hurtUntil;
+      cx.lineCap = 'round'; cx.lineJoin = 'round';
+      for (let i = 1; i < trail.length; i++) {
+        const a = trail[i - 1], b = trail[i], k = i / trail.length, fade = 1 - (now - b.t) / 420;
+        cx.strokeStyle = hurt ? `rgba(120,120,120,${fade})` : `rgba(${200 + 40 * k},${40 + 30 * k},${40},${fade})`;
+        cx.lineWidth = 6 + 16 * k;
+        cx.beginPath(); cx.moveTo(a.x, a.y); cx.lineTo(b.x, b.y); cx.stroke();
+      }
+      if (tip) { cx.fillStyle = '#ffd34d'; cx.beginPath(); cx.arc(tip.x, tip.y, 9, 0, Math.PI * 2); cx.fill(); }
+    }
+    function loop(now) {
+      const dt = Math.min(.05, (now - last) / 1000); last = now;
+      const left = Math.max(0, DUR - (now - t0));
+      $('#g3T').textContent = Math.ceil(left / 1000);
+      if (now >= nextSpawn) { spawn(now); nextSpawn = now + 640 - 160 * ((now - t0) / DUR); }
+      for (const it of items) {
+        it.x += it.vx * dt;
+        const age = now - it.born;
+        const bob = it.bad ? Math.sin(age / 260) * 6 : Math.sin(age / 400) * 4;
+        it.el.style.transform = `translate(${it.x - it.s / 2}px,${it.y - it.s / 2 + bob}px)` + (it.bad && it.vx > 0 ? ' scaleX(-1)' : '');
+        if (!it.bad && age > it.life - 600) it.el.style.opacity = Math.max(0, (it.life - age) / 600);
+        if (age > it.life || it.x < -200 || it.x > W + 200) { it.dead = true; it.el.remove(); }
+      }
+      items = items.filter(i => !i.dead);
+      drawRibbon(now);
+      if (left <= 0) return finish();
+      raf = requestAnimationFrame(loop);
+    }
+    raf = requestAnimationFrame(loop);
+
+    async function finish() {
+      run = false; tip = null; cancelAnimationFrame(raf); removeEventListener('resize', fit);
+      cx.clearRect(0, 0, W, H);
+      sfx('win');
+      $('#g3Tip').textContent = '時間到！';
+      const isBest = best == null || n > best;
+      if (isBest) LS.set('best_g3', n);
+      const star = n >= 16 ? 3 : n >= 9 ? 2 : 1;
+      await sleep(900);
+      A.querySelectorAll('.it').forEach(e => e.remove());
+      await modal(`<p class="stars">${[1, 2, 3].map(i => `<span class="${i > star ? 'off' : ''}">⭐</span>`).join('')}</p>
+        <p class="res">撈到 <b>${n}</b> 個寶物${isBest ? '　🎉 新紀錄！' : `　（最多 ${best} 個）`}</p>
+        <div class="sh-row"><img src="img/kid_wow.webp" alt="小可愛"><div class="bub k">${zspan('g3_win', 'p', 'say')}</div></div>
+        <img class="sh-pic" src="img/t_hun.webp" alt="混天綾" style="width:30%">
+        <p class="res"><b>得到法寶：混天綾！</b></p>
+        <div class="sh-btns"><button class="again" aria-label="再玩一次這關">🔁</button><button class="big ok">${nextLbl('看故事 ▶')}</button></div>`,
+        close => {
+          say('g3_win');
+          $('#sheet .ok').onclick = () => close();
+          $('#sheet .again').onclick = () => { close(); res(game3()); };
+        });
+      res();
+    }
+  });
+}
+
+/* 遊戲關卡：在冒險裡玩過的關卡會解鎖，之後可以從首頁直接挑一關來破紀錄 */
+let PRACTICE = false;
+const nextLbl = d => PRACTICE ? '回關卡選單 ▶' : d;
+const GAMES = [
+  { id: 'game1', fn: () => game1(), icon: '🔴', name: '第①關 肉球啵啵啵', st: '第1站 城門', rec: () => { const v = LS.get('best_g1', null); return v == null ? '' : `最快 ${v.toFixed(1)} 秒`; } },
+  { id: 'game3', fn: () => game3(), icon: '🌊', name: '第③關 混天綾撈寶物', st: '第2站 海邊', rec: () => { const v = LS.get('best_g3', null); return v == null ? '' : `最多 ${v} 個`; } },
+  { id: 'game4', fn: () => game4(), icon: '🪷', name: '第④關 蓮花拼拼樂', st: '第3站 荷花池', rec: () => { const v = LS.get('best_g4', null); return v == null ? '' : `最快 ${Math.round(v)} 秒`; } },
+  { id: 'game2', fn: () => game2(), icon: '🃏', name: '第②關 法寶翻翻牌', st: '第4站 草原', rec: () => { const v = LS.get('best_g2', null); return v == null ? '' : `最少 ${v} 次`; } },
+  { id: 'game5', fn: () => game5(), icon: '🎵', name: '第⑤關 電音跳跳跳', st: '第5站 臺灣廟宇', rec: () => { const v = LS.get('best_g5', null); return v == null ? '' : `最多 ${v} 拍`; } },
+  { id: 'gamePipe', fn: () => gamePipe(), icon: '🚰', name: '加分關 接水管', st: '地圖上的 🌊 海浪格', rec: () => { const v = LS.get('best_gp', null); return v == null ? '' : `最快 ${v} 秒`; } },
+];
+function unlock(id) { const u = LS.get('unlocked', []); if (!u.includes(id)) { u.push(id); LS.set('unlocked', u); } refreshMenuBtn(); }
+function refreshMenuBtn() {
+  const n = LS.get('unlocked', []).length;
+  $('#menuBtn').hidden = n === 0;
+  $('#menuBtn').textContent = `🎮 遊戲關卡（解鎖 ${n}/${GAMES.length}）`;
+}
+function openMenu() {
+  PRACTICE = false;
+  const u = LS.get('unlocked', []);
+  $('#mList').innerHTML = GAMES.map((g, i) => {
+    const ok = u.includes(g.id), r = ok ? g.rec() : '';
+    return `<button class="gcard" data-i="${i}" ${ok ? '' : 'disabled'}><span class="ic">${ok ? g.icon : '🔒'}</span><span class="tx"><b>${g.name}</b><small>${ok ? (r ? '🏆 ' + r : '還沒有紀錄') : `走到${g.st}就會解鎖`}</small></span><span class="go">${ok ? '▶' : ''}</span></button>`;
+  }).join('') + `<p class="mnote">${u.length < GAMES.length ? '從「開始冒險」一站一站玩，就能解鎖全部關卡！' : '全部解鎖了！挑一關，挑戰自己的紀錄吧！'}</p>`;
+  $('#mList').querySelectorAll('.gcard:not([disabled])').forEach(b => b.onclick = async () => {
+    sfx('pop'); PRACTICE = true;
+    await GAMES[+b.dataset.i].fn();
+    openMenu();
+  });
+  show('menu');
+}
+
+/* 加分關：接水管（4×4，點一下轉 90 度，把左邊的大水接到右邊的大海） */
+// 方向：0 上、1 右、2 下、3 左；直管連 0-2，彎管連 0-1，再依轉的次數旋轉
+const PIPE = { s: [0, 2], e: [0, 1] };
+function gamePipe() {
+  return new Promise(async res => {
+    show('gp');
+    const N = 4, PG = $('#pgrid');
+    let cells, rIn, rOut;
+    // 先隨機走出一條從左到右的水路（只往上、下、右，不回頭），再把其他格子亂放、全部亂轉
+    function build() {
+      rIn = Math.floor(Math.random() * N);
+      const path = [[0, rIn]], seen = new Set(['0,' + rIn]);
+      let c = 0, r = rIn, vert = 0;
+      while (true) {
+        const opts = [];
+        if (c < N - 1) opts.push([1, 0], [1, 0]);
+        if (vert < 2) { if (r > 0 && !seen.has(c + ',' + (r - 1))) opts.push([0, -1]); if (r < N - 1 && !seen.has(c + ',' + (r + 1))) opts.push([0, 1]); }
+        if (c === N - 1 && (Math.random() < .45 || !opts.length)) break;
+        if (!opts.length) break;
+        const [dc, dr] = opts[Math.floor(Math.random() * opts.length)];
+        vert = dr ? vert + 1 : 0; c += dc; r += dr; path.push([c, r]); seen.add(c + ',' + r);
+      }
+      rOut = r;
+      cells = [];
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) cells.push({ t: Math.random() < .5 ? 's' : 'e', rot: 0 });
+      const dirOf = (a, b) => b[0] > a[0] ? 1 : b[0] < a[0] ? 3 : b[1] > a[1] ? 2 : 0;
+      path.forEach((p, i) => {
+        const din = i === 0 ? 3 : (dirOf(p, path[i - 1])), dout = i === path.length - 1 ? 1 : dirOf(p, path[i + 1]);
+        cells[p[1] * N + p[0]].t = (din + 2) % 4 === dout ? 's' : 'e';
+      });
+      cells.forEach(c => c.rot = Math.floor(Math.random() * 4));
+    }
+    const open = c => PIPE[c.t].map(d => (d + c.rot) % 4);
+    function flow() {
+      const wet = new Set();
+      let q = [[0, rIn, 3]];
+      while (q.length) {
+        const [x, y, from] = q.pop(), i = y * N + x;
+        if (wet.has(i)) continue;
+        const o = open(cells[i]);
+        if (!o.includes(from)) continue;
+        wet.add(i);
+        for (const d of o) {
+          if (d === from) continue;
+          const nx = x + (d === 1) - (d === 3), ny = y + (d === 2) - (d === 0);
+          if (nx >= 0 && nx < N && ny >= 0 && ny < N) q.push([nx, ny, (d + 2) % 4]);
+        }
+      }
+      const outI = rOut * N + N - 1;
+      return { wet, done: wet.has(outI) && open(cells[outI]).includes(1) };
+    }
+    do { build(); } while (flow().done);
+    const svg = t => `<svg viewBox="0 0 100 100"><g stroke-linecap="round" fill="none">${(t === 's' ? 'M50 0V100' : 'M50 0V50H100')
+      .replace(/^(.*)$/, '<path d="$1" stroke="#8a5a2b" stroke-width="34"/><path class="wl" d="$1" stroke-width="20"/>')}</g></svg>`;
+    PG.innerHTML = cells.map((c, i) => `<button class="pc2" data-i="${i}" aria-label="水管 ${i + 1}">${svg(c.t)}</button>`).join('');
+    PG.classList.remove('win');
+    const btns = [...PG.children];
+    const turnRot = cells.map(c => c.rot); // 累計角度，轉圈不會倒轉回去
+    function paint() {
+      const { wet, done } = flow();
+      btns.forEach((b, i) => { b.querySelector('svg').style.transform = `rotate(${turnRot[i] * 90}deg)`; b.classList.toggle('wet', wet.has(i)); });
+      return done;
+    }
+    // 入口、出口放在跟水路同一列
+    $('#pIn').innerHTML = `<div style="grid-row:${rIn + 1}">🏯<small>大水</small><span class="arr">➡</span></div>`;
+    $('#pOut').innerHTML = `<div style="grid-row:${rOut + 1}"><span class="arr">➡</span>🌊<small>大海</small></div>`;
+    const fitEnds = () => { const h = PG.offsetHeight + 'px'; $('#pIn').style.height = h; $('#pOut').style.height = h; };
+    requestAnimationFrame(fitEnds);
+    paint();
+    let moves = 0, over = false;
+    const LIMIT = 40;
+    $('#gpT').textContent = LIMIT; $('#gpM').textContent = '0';
+    $('#gpTip').textContent = '點水管會轉，接成一條水路！';
+    await talk('w_intro', { btn: '開始！' });
+    const t0 = performance.now();
+    const timer = setInterval(() => {
+      const left = Math.max(0, LIMIT - Math.floor((performance.now() - t0) / 1000));
+      $('#gpT').textContent = left;
+      if (left <= 0 && !over) end(false);
+    }, 250);
+    btns.forEach((b, i) => b.onclick = () => {
+      if (over) return;
+      cells[i].rot = (cells[i].rot + 1) % 4; turnRot[i]++; moves++;
+      $('#gpM').textContent = moves; sfx('tick');
+      if (paint()) end(true);
+    });
+    async function end(ok) {
+      over = true; clearInterval(timer);
+      const t = Math.round((performance.now() - t0) / 1000);
+      if (ok) {
+        PG.classList.add('win'); sfx('win'); $('#gpTip').textContent = '水通了！嘩啦啦流回大海！';
+        const best = LS.get('best_gp', null);
+        if (best == null || t < best) LS.set('best_gp', t);
+        await sleep(1200);
+        await modal(`<p class="stars">⭐⭐⭐</p><p class="res">用了 <b>${t}</b> 秒、轉了 <b>${moves}</b> 次</p>
+          <div class="sh-row"><img src="img/kid_cheer.webp" alt="小可愛"><div class="bub k">${zspan('w_win', 'p', 'say')}</div></div>
+          <div class="sh-btns"><button class="again" aria-label="再玩一次這關">🔁</button><button class="big ok">${nextLbl('回到地圖 ▶')}</button></div>`,
+          close => { say('w_win'); $('#sheet .ok').onclick = () => close(); $('#sheet .again').onclick = () => { close(); res(gamePipe()); }; });
+        res(true);
+      } else {
+        sfx('bad'); $('#gpTip').textContent = '時間到了！';
+        await sleep(900);
+        if (PRACTICE) {
+          await modal(`<p class="res"><b>時間到！</b>再試一次吧！</p><div class="sh-btns"><button class="again" aria-label="再玩一次這關">🔁</button><button class="big ok">${nextLbl('')}</button></div>`,
+            close => { $('#sheet .ok').onclick = () => close(); $('#sheet .again').onclick = () => { close(); res(gamePipe()); }; });
+        }
+        res(false);
+      }
+    }
+  });
+}
+
+/* 結尾（證書下一版做） */
+async function finale() {
+  const sec = Math.round((Date.now() - G.t0) / 1000);
+  show('map'); buildMap();
+  await talk('e1', { pic: 'img/t_spear.webp' });
+  say('e3');
+  await modal(`<div class="sh-row"><img src="img/kid_cheer.webp" alt="小可愛"><div class="bub k"><p class="say">冒險完成！<br>六件法寶都收集到了！</p></div></div>
+    <p class="res">🎲 擲了 <b>${G.rolls}</b> 次骰子　⏱ ${Math.floor(sec / 60)} 分 ${sec % 60} 秒　🌸 ${G.petals} 片</p>
+    <p class="hint">（小勇士證書下一版就會出現）</p>
+    <div class="sh-btns"><button class="big ok">🔄 再玩一次</button></div>
+    <div class="cvrow" style="margin-top:12px"><a class="chip" href="https://youtu.be/OwwbfFBnZUA" target="_blank" rel="noopener">🎬 看三太子影片</a></div>`,
+    close => { $('#sheet .ok').onclick = () => close(); });
+  G = fresh(); buildMap(); show('cover');
+}
+
+/* 第⑤關：電音三太子跳跳跳（音符掉到圓圈時點那一排） */
+const BPM = 108, BEAT = 60 / BPM, TRAVEL = 1.7;
+const PENTA = [523, 587, 659, 784, 880, 1046];
+function game5() {
+  return new Promise(async res => {
+    show('g5');
+    const LN = [...document.querySelectorAll('#g5 .lane')], LW = $('#lanes');
+    LW.querySelectorAll('.note').forEach(e => e.remove());
+    const best = LS.get('best_g5', null);
+    $('#g5Best').textContent = best == null ? '—' : best;
+    $('#g5N').textContent = '0'; $('#g5C').textContent = '0';
+    $('#danceImg').src = 'img/dance1.webp';
+    // 譜：前面兩拍一個，後面一拍一個（偶爾休息）
+    const chart = [];
+    for (let b = 4; b < 44; b++) {
+      if (b < 16 && b % 2) continue;
+      if (b >= 16 && Math.random() < .18) continue;
+      chart.push({ t: b * BEAT, l: Math.floor(Math.random() * 3), hit: false, miss: false });
+    }
+    const END = 46 * BEAT;
+    await talk('g5_intro', { btn: '開始！' });
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === 'suspended') await ac.resume();
+    const T0 = ac.currentTime + .4;
+    // 鼓聲：大鼓每拍、小鼓二四拍、鈸半拍
+    const mg = ac.createGain(); mg.gain.value = .5; mg.connect(ac.destination);
+    const noise = ac.createBuffer(1, ac.sampleRate * .2, ac.sampleRate);
+    { const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    const nodes = [];
+    function kick(t) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(45, t + .14); g.gain.setValueAtTime(.9, t); g.gain.exponentialRampToValueAtTime(.001, t + .18); o.connect(g).connect(mg); o.start(t); o.stop(t + .2); nodes.push(o); }
+    function hat(t, v) { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noise; f.type = 'highpass'; f.frequency.value = v > .3 ? 1800 : 7000; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + (v > .3 ? .14 : .05)); s.connect(f).connect(g).connect(mg); s.start(t); s.stop(t + .15); nodes.push(s); }
+    function bass(t, f) { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'square'; o.frequency.value = f; g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + BEAT * .45); o.connect(g).connect(mg); o.start(t); o.stop(t + BEAT * .5); nodes.push(o); }
+    const BL = [131, 131, 165, 196, 175, 175, 147, 196];
+    for (let b = 0; b < 46; b++) {
+      const t = T0 + b * BEAT;
+      kick(t); hat(t + BEAT / 2, .12);
+      if (b % 2) hat(t, .45);
+      if (b >= 4) bass(t, BL[b % 8]);
+    }
+    let n = 0, combo = 0, maxC = 0, raf = 0, pose = 1;
+    chart.forEach(c => { c.el = document.createElement('div'); c.el.className = 'note'; c.el.textContent = '♪'; c.el.style.setProperty('--c', getComputedStyle(LN[c.l]).getPropertyValue('--c')); c.el.style.display = 'none'; LN[c.l].append(c.el); });
+    const now = () => ac.currentTime - T0;
+    function judge(txt) { const j = $('#judge'); j.textContent = txt; j.classList.remove('on'); void j.offsetWidth; j.classList.add('on'); }
+    function hitLane(l) {
+      const t = now();
+      LN[l].classList.add('flash'); setTimeout(() => LN[l].classList.remove('flash'), 120);
+      let bestC = null, bd = .22;
+      for (const c of chart) if (c.l === l && !c.hit && !c.miss && Math.abs(c.t - t) < bd) { bd = Math.abs(c.t - t); bestC = c; }
+      if (!bestC) return;
+      bestC.hit = true; bestC.el.remove();
+      n++; combo++; maxC = Math.max(maxC, combo);
+      $('#g5N').textContent = n; $('#g5C').textContent = combo;
+      judge(bd < .09 ? '讚！' : '好！');
+      // 點中時彈一個音，三太子換動作
+      const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = PENTA[(l * 2 + n) % PENTA.length];
+      g.gain.setValueAtTime(.22, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + .3); o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + .32);
+      pose = pose % 3 + 1; $('#danceImg').src = `img/dance${pose}.webp`;
+      const d = $('#dancer'); d.classList.remove('hit'); void d.offsetWidth; d.classList.add('hit');
+    }
+    LN.forEach(b => b.onpointerdown = e => { e.preventDefault(); hitLane(+b.dataset.l); });
+    function loop() {
+      const t = now();
+      for (const c of chart) {
+        if (c.hit || c.miss) continue;
+        const dt = c.t - t;
+        if (dt > TRAVEL) continue;
+        if (dt < -.22) { c.miss = true; c.el.remove(); combo = 0; $('#g5C').textContent = 0; continue; }
+        const H = LN[c.l].clientHeight, y = (1 - dt / TRAVEL) * (H - 22 - 32 - 29) ;
+        c.el.style.display = ''; c.el.style.transform = `translateY(${y}px)`;
+      }
+      if (t > END) return finish();
+      raf = requestAnimationFrame(loop);
+    }
+    raf = requestAnimationFrame(loop);
+    async function finish() {
+      cancelAnimationFrame(raf); LN.forEach(b => b.onpointerdown = null);
+      const total = chart.length, pct = n / total;
+      const isBest = best == null || n > best;
+      if (isBest) LS.set('best_g5', n);
+      const star = pct >= .8 ? 3 : pct >= .55 ? 2 : 1;
+      sfx('win');
+      await modal(`<p class="stars">${[1, 2, 3].map(i => `<span class="${i > star ? 'off' : ''}">⭐</span>`).join('')}</p>
+        <p class="res">跟上 <b>${n}</b> / ${total} 拍，最多連續 <b>${maxC}</b> 拍${isBest ? '　🎉 新紀錄！' : `　（最多 ${best} 拍）`}</p>
+        <div class="sh-row"><img src="img/kid_cheer.webp" alt="小可愛"><div class="bub k">${zspan('g5_win', 'p', 'say')}</div></div>
+        <img class="sh-pic" src="img/t_spear.webp" alt="火尖槍" style="width:26%">
+        <p class="res"><b>得到法寶：火尖槍！</b></p>
+        <div class="sh-btns"><button class="again" aria-label="再玩一次這關">🔁</button><button class="big ok">${nextLbl('完成冒險 ▶')}</button></div>`,
+        close => {
+          say('g5_win');
+          $('#sheet .ok').onclick = () => close();
+          $('#sheet .again').onclick = () => { close(); res(game5()); };
+        });
+      res();
+    }
+  });
+}
+
+const NEXT = { 18: '正式版接下來：草原故事、猜猜看、第②關法寶翻翻牌…', 21: '正式版接下來：臺灣廟宇故事、第⑤關電音三太子跳跳跳…' };
+
+/* 第②關：法寶翻翻牌（6 件法寶 × 2 張，翻到一樣的就收集起來） */
+function game2() {
+  return new Promise(async res => {
+    show('g2');
+    const MB = $('#mboard');
+    const deck = TR.flatMap(t => [t, t]).sort(() => Math.random() - .5);
+    let open = [], found = 0, tries = 0, t0 = 0, timer = 0, lock = true;
+    const best = LS.get('best_g2', null);
+    $('#g2Best').textContent = best == null ? '—' : best;
+    $('#g2T').textContent = '0'; $('#g2M').textContent = '0';
+    MB.innerHTML = deck.map(([k, nm], i) => `<button class="mc" data-i="${i}" aria-label="第 ${i + 1} 張牌"><span class="in"><span class="b"></span><span class="f"><img src="img/t_${k}.webp" alt=""><span>${nm}</span></span></span></button>`).join('');
+    const cards = [...MB.children];
+    await talk('g2_intro', { btn: '開始！' });
+    // 先全部翻開 2.5 秒給孩子記一記
+    $('#g2Tip').textContent = '先記一記，牌要蓋起來囉…';
+    cards.forEach(c => c.classList.add('up')); sfx('pop');
+    await sleep(2500);
+    cards.forEach(c => c.classList.remove('up')); sfx('tick');
+    $('#g2Tip').textContent = '翻兩張一樣的牌！';
+    await sleep(450);
+    lock = false; t0 = performance.now();
+    timer = setInterval(() => { $('#g2T').textContent = Math.floor((performance.now() - t0) / 1000); }, 250);
+    cards.forEach(c => c.onclick = async () => {
+      if (lock || c.classList.contains('up')) return;
+      c.classList.add('up'); sfx('tick'); open.push(c);
+      if (open.length < 2) return;
+      lock = true; tries++; $('#g2M').textContent = tries;
+      const [a, b] = open; open = [];
+      const ka = deck[a.dataset.i], kb = deck[b.dataset.i];
+      await sleep(450);
+      if (ka[0] === kb[0]) {
+        a.classList.add('got'); b.classList.add('got'); sfx('win'); found++;
+        $('#g2Tip').textContent = `找到${ka[1]}了！✨`;
+        if (found === 6) return finish();
+      } else {
+        a.classList.add('miss'); b.classList.add('miss'); sfx('bad');
+        $('#g2Tip').textContent = '不一樣，記住它們的位置喔！';
+        await sleep(800);
+        a.classList.remove('up', 'miss'); b.classList.remove('up', 'miss');
+      }
+      lock = false;
+    });
+    async function finish() {
+      clearInterval(timer);
+      const t = Math.round((performance.now() - t0) / 1000);
+      $('#g2Tip').textContent = '六件法寶全部到齊！';
+      const isBest = best == null || tries < best;
+      if (isBest) LS.set('best_g2', tries);
+      const star = tries <= 9 ? 3 : tries <= 14 ? 2 : 1;
+      await sleep(1000);
+      await modal(`<p class="stars">${[1, 2, 3].map(i => `<span class="${i > star ? 'off' : ''}">⭐</span>`).join('')}</p>
+        <p class="res">翻了 <b>${tries}</b> 次、<b>${t}</b> 秒${isBest ? '　🎉 新紀錄！' : `　（最少 ${best} 次）`}</p>
+        <div class="sh-row"><img src="img/kid_cheer.webp" alt="小可愛"><div class="bub k">${zspan('g2_win', 'p', 'say')}</div></div>
+        <img class="sh-pic" src="img/t_wheel.webp" alt="風火輪" style="width:30%">
+        <p class="res"><b>得到法寶：風火輪！</b></p>
+        <div class="sh-btns"><button class="again" aria-label="再玩一次這關">🔁</button><button class="big ok">${nextLbl('看故事 ▶')}</button></div>`,
+        close => {
+          say('g2_win');
+          $('#sheet .ok').onclick = () => close();
+          $('#sheet .again').onclick = () => { close(); res(game2()); };
+        });
+      res();
+    }
+  });
+}
+
+/* 第④關：蓮花拼拼樂（3×3，點兩塊交換位置） */
+function game4() {
+  return new Promise(async res => {
+    show('g4');
+    const B = $('#board');
+    let ord, sel = -1, moves = 0, t0 = 0, timer = 0, over = false;
+    // 打亂：最多只留 2 塊在正確位置
+    do { ord = [...Array(9).keys()].sort(() => Math.random() - .5); } while (ord.filter((v, i) => v === i).length > 2);
+    const best = LS.get('best_g4', null);
+    $('#g4Best').textContent = best ? Math.round(best) : '—';
+    $('#g4T').textContent = '0'; $('#g4M').textContent = '0';
+    $('#g4Tip').textContent = '點一塊，再點另一塊，就會交換！';
+    B.classList.remove('win');
+    const draw = () => {
+      B.querySelectorAll('.pc').forEach(e => e.remove());
+      ord.forEach((v, i) => {
+        const b = document.createElement('button');
+        b.className = 'pc' + (v === i ? ' ok' : '') + (i === sel ? ' sel' : '');
+        b.style.backgroundPosition = `${(v % 3) * 50}% ${Math.floor(v / 3) * 50}%`;
+        b.setAttribute('aria-label', `第 ${i + 1} 塊`);
+        b.onclick = () => tap(i);
+        B.append(b);
+      });
+    };
+    draw();
+    await talk('g4_intro', { btn: '開始！' });
+    t0 = performance.now();
+    timer = setInterval(() => { $('#g4T').textContent = Math.floor((performance.now() - t0) / 1000); }, 250);
+    function tap(i) {
+      if (over) return;
+      if (sel < 0) { sel = i; sfx('tick'); draw(); return; }
+      if (sel === i) { sel = -1; draw(); return; }
+      [ord[sel], ord[i]] = [ord[i], ord[sel]];
+      const a = sel, b = i; sel = -1; moves++;
+      $('#g4M').textContent = moves;
+      draw();
+      [a, b].forEach(k => B.children[k + 1].classList.add('swap'));
+      const nowOk = (ord[a] === a) + (ord[b] === b);
+      if (nowOk) { sfx('pop'); $('#g4Tip').textContent = nowOk === 2 ? '兩塊都對了！好厲害！' : '這塊放對了！✨'; }
+      else { sfx('tap'); $('#g4Tip').textContent = '再試試看別的位置！'; }
+      if (ord.every((v, k) => v === k)) finish();
+    }
+    $('#peekBtn').onclick = () => { sfx('tick'); $('#peekImg').classList.add('on'); setTimeout(() => $('#peekImg').classList.remove('on'), 1500); };
+    async function finish() {
+      over = true; clearInterval(timer);
+      const t = (performance.now() - t0) / 1000;
+      $('#g4T').textContent = Math.round(t);
+      B.classList.add('win'); sfx('win');
+      $('#g4Tip').textContent = '金光一閃！拼好囉！';
+      const isBest = !best || t < best;
+      if (isBest) LS.set('best_g4', t);
+      const star = moves <= 10 ? 3 : moves <= 16 ? 2 : 1;
+      await sleep(1500);
+      await modal(`<p class="stars">${[1, 2, 3].map(i => `<span class="${i > star ? 'off' : ''}">⭐</span>`).join('')}</p>
+        <p class="res">用了 <b>${moves}</b> 步、<b>${Math.round(t)}</b> 秒${isBest ? '　🎉 新紀錄！' : `　（最快 ${Math.round(best)} 秒）`}</p>
+        <div class="sh-row"><img src="img/kid_cheer.webp" alt="小可愛"><div class="bub k">${zspan('g4_win', 'p', 'say')}</div></div>
+        <img class="sh-pic" src="img/t_lotus.webp" alt="蓮花" style="width:30%">
+        <p class="res"><b>得到法寶：蓮花！</b></p>
+        <div class="sh-btns"><button class="again" aria-label="再玩一次這關">🔁</button><button class="big ok">${nextLbl('看故事 ▶')}</button></div>`,
+        close => {
+          say('g4_win');
+          $('#sheet .ok').onclick = () => close();
+          $('#sheet .again').onclick = () => { close(); res(game4()); };
+        });
+      res();
+    }
+  });
+}
+
+/* 第①關：肉球啵啵啵 */
+const NEED = 24;
+const CRACKS = ['M50 8 L46 22 L54 30 L48 44', 'M88 40 L74 44 L70 56 L58 58', 'M14 52 L28 50 L34 62 L46 60', 'M62 92 L58 78 L66 70 L60 60', 'M24 20 L34 30 L32 40', 'M80 78 L70 70 L72 60'];
+function game1() {
+  return new Promise(async res => {
+    show('g1');
+    let taps = 0, t0 = 0, timer = 0, over = false;
+    const best = LS.get('best_g1', null);
+    $('#gBest').textContent = best ? best.toFixed(1) : '—';
+    $('#gT').textContent = '0.0'; $('#gBar').style.width = '0';
+    $('#ballImg').src = 'img/ball.webp'; $('#ballImg').style.filter = ''; $('#ballImg').className = 'a';
+    $('#ball').style.display = ''; $('#baby').classList.remove('on');
+    $('#gTip').textContent = '快點肉球！👆';
+    $('#crk').innerHTML = CRACKS.map(d => `<path d="${d}" fill="none" stroke="#5a0d0d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>`).join('');
+    await talk('g1_intro', { btn: '開始！' });
+    $('#ball').onpointerdown = e => {
+      e.preventDefault();
+      if (over) return;
+      if (!t0) { t0 = performance.now(); timer = setInterval(() => { $('#gT').textContent = ((performance.now() - t0) / 1000).toFixed(1); }, 100); }
+      taps++; sfx('tap');
+      const b = $('#ball'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
+      const p = taps / NEED;
+      $('#gBar').style.width = p * 100 + '%';
+      if (p < .5) {
+        // 前半段：程式畫的裂痕一條一條長出來
+        [...$('#crk').children].forEach((c, i) => c.setAttribute('stroke-dashoffset', Math.max(0, Math.min(1, 1 - (p * 2 * 6 - i)))));
+      } else {
+        // 後半段：換成裂開的肉球，越來越亮
+        if (!$('#ballImg').src.includes('crack')) { $('#ballImg').src = 'img/ball_crack.webp'; $('#ballImg').className = ''; $('#crk').innerHTML = ''; sfx('pop'); $('#gTip').textContent = '裂開了！再用力點！'; }
+        $('#ballImg').style.filter = `brightness(${1 + (p - .5) * .8}) drop-shadow(0 0 ${(p - .5) * 60}px #ffd36b)`;
+      }
+      if (taps >= NEED) finish();
+    };
+    async function finish() {
+      over = true; clearInterval(timer);
+      const t = (performance.now() - t0) / 1000;
+      $('#gT').textContent = t.toFixed(1);
+      $('#flash').classList.remove('on'); void $('#flash').offsetWidth; $('#flash').classList.add('on');
+      sfx('win');
+      $('#ball').style.display = 'none'; $('#baby').classList.add('on');
+      burst();
+      $('#gTip').textContent = '啵！哪吒出生囉！';
+      const isBest = !best || t < best;
+      if (isBest) LS.set('best_g1', t);
+      const star = t <= 6 ? 3 : t <= 10 ? 2 : 1;
+      await sleep(1300);
+      await modal(`<p class="stars">${[1, 2, 3].map(i => `<span class="${i > star ? 'off' : ''}">⭐</span>`).join('')}</p>
+        <p class="res">用了 <b>${t.toFixed(1)}</b> 秒${isBest ? '　🎉 新紀錄！' : `　（最快 ${best.toFixed(1)} 秒）`}</p>
+        <div class="sh-row"><img src="img/kid_cheer.webp" alt="小可愛"><div class="bub k">${zspan('g1_win', 'p', 'say')}</div></div>
+        <img class="sh-pic" src="img/t_ring.webp" alt="乾坤圈" style="width:34%">
+        <p class="res"><b>得到法寶：乾坤圈！</b></p>
+        <div class="sh-btns"><button class="again" aria-label="再玩一次這關">🔁</button><button class="big ok">${nextLbl('回到地圖 ▶')}</button></div>`,
+        close => {
+          say('g1_win');
+          $('#sheet .ok').onclick = () => close();
+          $('#sheet .again').onclick = () => { close(); res(game1()); };
+        });
+      res();
+    }
+  });
+}
+function burst() {
+  const a = $('.garena');
+  for (let i = 0; i < 14; i++) {
+    const f = document.createElement('img'); f.src = 'img/petal.webp'; f.className = 'fly';
+    f.style.left = 'calc(50% - 23px)'; f.style.top = 'calc(50% - 23px)'; a.append(f);
+    const ang = Math.random() * Math.PI * 2, d = 120 + Math.random() * 90;
+    f.animate([{ transform: 'scale(.3)', opacity: 1 }, { transform: `translate(${Math.cos(ang) * d}px,${Math.sin(ang) * d}px) rotate(${Math.random() * 360}deg) scale(1)`, opacity: 0 }], { duration: 1200, easing: 'ease-out', fill: 'forwards' }).onfinish = () => f.remove();
+  }
+}
+
+/* ---------- 開始 ---------- */
+// 封面：哪吒身邊的小星星，點哪吒會跳一下
+for (let i = 0; i < 12; i++) {
+  const k = document.createElement('span'); k.className = 'spk'; k.textContent = i % 3 ? '✦' : '✧';
+  k.style.left = 8 + Math.random() * 84 + '%'; k.style.top = 5 + Math.random() * 85 + '%';
+  k.style.animationDelay = (Math.random() * 2).toFixed(2) + 's'; k.style.fontSize = 12 + Math.random() * 14 + 'px';
+  $('#hero').append(k);
+}
+$('#nzBtn').onclick = () => { const b = $('#nzBtn'); b.classList.remove('jump'); void b.offsetWidth; b.classList.add('jump'); sfx('pop'); setTimeout(() => sfx('win'), 250); };
+$('#homeBtn').onclick = () => { sfx('tick'); $('#ask').classList.add('on'); };
+$('#askNo').onclick = () => $('#ask').classList.remove('on');
+// 回主頁：重新載入最乾淨（故事、遊戲進行到一半的狀態都會清掉；注音設定和最快紀錄會留著）
+$('#askYes').onclick = () => { hush(); location.reload(); };
+$('#zyBtn').onclick = () => { zy = !zy; LS.set('zy', zy); refreshZy(); sfx('tick'); };
+$('#rollBtn').onclick = roll;
+$('#menuBtn').onclick = () => { sfx('tick'); openMenu(); };
+refreshMenuBtn();
+/* 遊玩人數：每台裝置第一次按「開始冒險」時算一位（用免費的 Abacus 計數服務，只記數字，不記任何個人資料）。
+   在 Claude 的網址連不到外部服務，就自動不顯示 */
+const CNT = 'https://abacus.jasoncameron.dev', CKEY = 'nezha-adventure-tw/players';
+function showCnt(v) { const e = $('#cnt'); e.textContent = v > 0 ? `🎉 已經有 ${v} 位小勇士來冒險！` : '🎉 你會是第一位小勇士！'; e.hidden = false; }
+fetch(`${CNT}/get/${CKEY}`).then(r => r.status === 404 ? { value: 0 } : r.json()).then(d => showCnt(+d.value || 0)).catch(() => {});
+function countMe() {
+  if (LS.get('counted', false)) return;
+  fetch(`${CNT}/hit/${CKEY}`).then(r => r.json()).then(d => { LS.set('counted', true); showCnt(+d.value || 0); }).catch(() => {});
+}
+$('#goBtn').onclick = async () => {
+  sfx('pop'); countMe();
+  G = fresh();
+  await story(['o1', 'o2', 'o3', 'o4'], 'story10.jpg', '開場　廟會');
+  show('map'); buildMap();
+  await talk('m_roll', { btn: '🎲 好！' });
+};
+G = fresh();
+refreshZy();
+Promise.all([fetch('lines.json').then(r => r.json()), fetch('zhuyin.json').then(r => r.json())]).then(([d, z]) => {
+  for (const s of d.sections) for (const ln of s.lines) L[ln.id] = ln;
+  for (const q of d.quiz) {
+    L[q.id] = { who: 'g', text: q.q }; L[q.id + '_a'] = { who: 'k', text: q.answer };
+    q.others.forEach((o, i) => L[`${q.id}_o${i + 1}`] = { who: 'k', text: o });
+  }
+  QUIZ = d.quiz; Z = z;
+  $('#goBtn').disabled = false; $('#goBtn').textContent = '▶ 開始冒險';
+  ['story2.jpg', 'story10.jpg', 'story3.jpg', 'sea.webp', 'crab.webp', 'shrimp.webp', 't_hun.webp', 'story6.jpg', 'puzzle.jpg', 'story7.jpg', 'cardback.webp', 'story9.jpg', 'dance1.webp', 'dance2.webp', 'dance3.webp', 'ball_crack.webp', 'baby.webp', 'gramps.webp', 'kid_wow.webp', 'kid_cheer.webp', 'chance.webp', 'fate.webp'].forEach(f => { new Image().src = 'img/' + f; });
+}).catch(() => { $('#goBtn').textContent = '載入失敗，請重新整理'; });
+}
+</script>
+</body>
+</html>
