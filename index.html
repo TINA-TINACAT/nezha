@@ -6,10 +6,10 @@
 <title>哪吒大冒險｜三太子互動繪本</title>
 <meta name="description" content="給國小低年級的三太子哪吒互動繪本：擲骰子闖五站、玩小遊戲、可開注音，最後領小勇士證書。免下載，手機打開就能玩。">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://apple0965453983-ai.github.io/nezha/">
+<meta property="og:url" content="https://tina-tinacat.github.io/nezha/">
 <meta property="og:title" content="哪吒大冒險｜三太子互動繪本">
 <meta property="og:description" content="給國小低年級的三太子哪吒互動繪本：擲骰子闖五站、玩小遊戲、可開注音，最後領小勇士證書。免下載，手機打開就能玩。">
-<meta property="og:image" content="https://apple0965453983-ai.github.io/nezha/img/og.jpg">
+<meta property="og:image" content="https://tina-tinacat.github.io/nezha/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="zh_TW">
@@ -48,7 +48,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #2a6fdb;outline-offset:2p
 #muteBtn{width:42px;padding:0;justify-content:center;font-size:19px}
 #zyBtn{padding:0 11px;font-size:16px}
 #muteBtn[aria-pressed=true]{background:#555;color:#fff}
-#homeBtn{position:absolute;top:max(10px,env(safe-area-inset-top));left:10px;z-index:30;width:48px;padding:0;justify-content:center;font-size:22px}
+#homeBtn{position:absolute;top:max(10px,env(safe-area-inset-top));left:10px;z-index:55;width:48px;padding:0;justify-content:center;font-size:22px}
 #homeBtn[hidden]{display:none}
 .big2{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;border-radius:28px;background:#fff;color:var(--red);font-size:22px;font-weight:700;text-decoration:none;box-shadow:0 4px 0 #e2c9a8,0 8px 16px #0003}
 .big2:active{transform:translateY(3px);box-shadow:0 1px 0 #e2c9a8}
@@ -60,6 +60,8 @@ button:focus-visible,a:focus-visible{outline:3px solid #2a6fdb;outline-offset:2p
 #ask small{display:block;color:#8a6a4a;font-size:16px;margin-bottom:16px}
 #ask .row{display:flex;gap:10px}
 #ask .row button{flex:1;min-height:56px;border-radius:28px;font-size:20px;font-weight:700}
+#ask #askSkip{margin:0 0 12px}
+#ask #askSkip[hidden]{display:none}
 #ask .no{background:#fff;color:var(--ink);box-shadow:0 3px 0 #0002}
 /* 注音：字的右邊直排注音、聲調放旁邊 */
 .zc{display:inline-flex;align-items:center;vertical-align:bottom;margin-right:.08em}
@@ -525,7 +527,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #2a6fdb;outline-offset:2p
 
   <div id="dice"><div class="die" id="die"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><p id="diceTxt"></p></div>
   <div id="modal"><div class="sheet" id="sheet"></div></div>
-  <div id="ask" role="dialog" aria-modal="true"><div class="box"><p>要回到主頁嗎？</p><small>這次的冒險會重新開始喔</small><div class="row"><button class="no" id="askNo">繼續玩</button><button class="big" id="askYes">回主頁</button></div></div></div>
+  <div id="ask" role="dialog" aria-modal="true"><div class="box"><p id="askT">要回到主頁嗎？</p><small id="askS">這次的冒險會重新開始喔</small><button class="big" id="askSkip" hidden>⏭ 跳過這個遊戲</button><div class="row"><button class="no" id="askNo">繼續玩</button><button class="big" id="askYes">回主頁</button></div></div></div>
 </div>
 
 <script>
@@ -943,20 +945,23 @@ function mathQuiz(btnTxt = '🎲 繼續擲骰子 ▶') {
 }
 
 /* 數學小挑戰：連續算對 10 題，比快（遊戲關卡選單裡玩） */
-async function gameMath() {
-  await talk('mg_intro', { btn: '開始！' });
-  bgm(show.cur);
-  const t0 = performance.now(); let miss = 0;
-  for (let i = 0; i < 10; i++) miss += await mathQuiz(i < 9 ? `下一題 ▶（${i + 1}/10）` : '看成績 ▶');
-  stopBgm();
-  const t = Math.round((performance.now() - t0) / 1000), best = LS.get('best_gm', null), isBest = best == null || t < best;
-  if (isBest) LS.set('best_gm', t);
-  const star = miss === 0 ? 3 : miss <= 3 ? 2 : 1;
-  sfx('win');
-  return new Promise(res => modal(`<p class="stars">${[1, 2, 3].map(i => `<span class="${i > star ? 'off' : ''}">⭐</span>`).join('')}</p>
-    <p class="res">10 題用了 <b>${t}</b> 秒，答錯 <b>${miss}</b> 次${isBest ? '　🎉 新紀錄！' : `　（最快 ${best} 秒）`}</p>
-    <div class="sh-btns"><button class="again" aria-label="再玩一次這關">🔁</button><button class="big ok">${nextLbl('完成 ▶')}</button></div>`,
-    close => { $('#sheet .ok').onclick = () => { close(); res(); }; $('#sheet .again').onclick = () => { close(); res(gameMath()); }; }));
+function gameMath() {
+  return new Promise(async res0 => {
+    const tok = gameStart(res0), res = tok.done;
+    await talk('mg_intro', { btn: '開始！' });
+    bgm(show.cur);
+    const t0 = performance.now(); let miss = 0;
+    for (let i = 0; i < 10; i++) { miss += await mathQuiz(i < 9 ? `下一題 ▶（${i + 1}/10）` : '看成績 ▶'); if (tok.dead) return; }
+    stopBgm();
+    const t = Math.round((performance.now() - t0) / 1000), best = LS.get('best_gm', null), isBest = best == null || t < best;
+    if (isBest) LS.set('best_gm', t);
+    const star = miss === 0 ? 3 : miss <= 3 ? 2 : 1;
+    sfx('win');
+    modal(`<p class="stars">${[1, 2, 3].map(i => `<span class="${i > star ? 'off' : ''}">⭐</span>`).join('')}</p>
+      <p class="res">10 題用了 <b>${t}</b> 秒，答錯 <b>${miss}</b> 次${isBest ? '　🎉 新紀錄！' : `　（最快 ${best} 秒）`}</p>
+      <div class="sh-btns"><button class="again" aria-label="再玩一次這關">🔁</button><button class="big ok">${nextLbl('完成 ▶')}</button></div>`,
+      close => { $('#sheet .ok').onclick = () => { close(); res(); }; $('#sheet .again').onclick = () => { close(); res(gameMath()); }; });
+  });
 }
 
 /* 問答：題目隨機、三個選項每次重新洗牌 */
@@ -1090,7 +1095,8 @@ async function guess(q, real, alt, ifId, ifPic) {
 /* 第③關：混天綾撈寶物（手指拖著混天綾在海裡撈寶物，碰到蝦兵蟹將會掉一個） */
 const TREASURE = [['🐚', 1], ['🐚', 1], ['⭐', 1], ['🦪', 1], ['💎', 2]];
 function game3() {
-  return new Promise(async res => {
+  return new Promise(async res0 => {
+    const tok = gameStart(res0), res = tok.done;
     show('g3');
     const A = $('#sea'), cv = $('#rib'), cx = cv.getContext('2d');
     A.querySelectorAll('.it,.pop').forEach(e => e.remove());
@@ -1199,6 +1205,7 @@ function game3() {
     raf = requestAnimationFrame(loop);
 
     async function finish() {
+      if (tok.dead) return;
       stopBgm(); run = false; tip = null; cancelAnimationFrame(raf); removeEventListener('resize', fit);
       cx.clearRect(0, 0, W, H);
       sfx('win');
@@ -1226,6 +1233,24 @@ function game3() {
 
 /* 遊戲關卡：在冒險裡玩過的關卡會解鎖，之後可以從首頁直接挑一關來破紀錄 */
 let PRACTICE = false;
+/* 目前在玩的遊戲：按左上角可以「跳過這個遊戲」，不用整個冒險重來 */
+let CUR = null;
+function gameStart(res0) {
+  const tok = { dead: false, cleanup: [] };
+  tok.done = v => { if (CUR === tok) CUR = null; refreshHome(); res0(v); };
+  CUR = tok; refreshHome();
+  return tok;
+}
+function quitGame() {
+  const tok = CUR; if (!tok) return;
+  tok.dead = true; CUR = null;
+  stopBgm(); hush();
+  tok.cleanup.forEach(f => { try { f(); } catch {} });
+  $('#modal').classList.remove('on');
+  res0Skip(tok);
+}
+function res0Skip(tok) { tok.done('skip'); }
+function refreshHome() { const b = $('#homeBtn'); b.textContent = CUR ? '↩️' : '🏠'; b.setAttribute('aria-label', CUR ? '不想玩這個遊戲' : '回到主頁'); }
 const nextLbl = d => PRACTICE ? '回關卡選單 ▶' : d;
 const GAMES = [
   { id: 'game1', fn: () => game1(), icon: '🔴', name: '第①關 肉球啵啵啵', st: '第1站 城門', rec: () => { const v = LS.get('best_g1', null); return v == null ? '' : `最快 ${v.toFixed(1)} 秒`; } },
@@ -1262,7 +1287,8 @@ function openMenu() {
 // 方向：0 上、1 右、2 下、3 左；直管連 0-2，彎管連 0-1，再依轉的次數旋轉
 const PIPE = { s: [0, 2], e: [0, 1] };
 function gamePipe() {
-  return new Promise(async res => {
+  return new Promise(async res0 => {
+    const tok = gameStart(res0), res = tok.done;
     show('gp');
     const N = 4, PG = $('#pgrid');
     let cells, rIn, rOut;
@@ -1345,6 +1371,7 @@ function gamePipe() {
       if (paint()) end(true);
     });
     async function end(ok) {
+      if (tok.dead) return;
       stopBgm(); over = true; clearInterval(timer);
       const t = Math.round((performance.now() - t0) / 1000);
       if (ok) {
@@ -1379,13 +1406,14 @@ async function surfCheck() {
   return surfRun();
 }
 async function surfRun() {
-  const n = await gameSurf(); unlock('gameSurf'); addTotal(n);
+  const n = await gameSurf(); if (n === 'skip') { show('map'); return; } unlock('gameSurf'); addTotal(n);
   show('map');
   if (n >= 5) { await talk('surf_win'); await walk(3); return land(true); }
   await talk('surf_lose');
 }
 function gameSurf() {
-  return new Promise(async res => {
+  return new Promise(async res0 => {
+    const tok = gameStart(res0), res = tok.done;
     show('gs');
     const A = $('#surf'), P = $('#surfer');
     A.querySelectorAll('.sob,.pop').forEach(e => e.remove());
@@ -1439,6 +1467,7 @@ function gameSurf() {
     }
     raf = requestAnimationFrame(loop);
     async function finish() {
+      if (tok.dead) return;
       stopBgm(); cancelAnimationFrame(raf); A.onpointerdown = A.onpointermove = null;
       A.querySelectorAll('.sob').forEach(e => e.remove());
       const isBest = best == null || n > best; if (isBest) LS.set('best_gs', n);
@@ -1525,7 +1554,8 @@ const SONG = [
   [40, 'e'], [40.5, 'd'], [41, 'c'], [42, 'A'], [43, 'c']                       // 結尾
 ];
 function game5() {
-  return new Promise(async res => {
+  return new Promise(async res0 => {
+    const tok = gameStart(res0), res = tok.done;
     show('g5');
     const LN = [...document.querySelectorAll('#g5 .lane')], LW = $('#lanes');
     LW.querySelectorAll('.note').forEach(e => e.remove());
@@ -1541,6 +1571,7 @@ function game5() {
     const T0 = ac.currentTime + .4;
     // 鼓聲：大鼓每拍、小鼓二四拍、鈸半拍
     const mg = ac.createGain(); mg.gain.value = .5; mg.connect(dest());
+    tok.cleanup.push(() => { try { mg.disconnect(); } catch {} cancelAnimationFrame(raf); });
     const noise = ac.createBuffer(1, ac.sampleRate * .2, ac.sampleRate);
     { const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
     const nodes = [];
@@ -1606,6 +1637,7 @@ function game5() {
     }
     raf = requestAnimationFrame(loop);
     async function finish() {
+      if (tok.dead) return;
       cancelAnimationFrame(raf); LN.forEach(b => b.onpointerdown = null);
       const total = chart.length, pct = n / total;
       const isBest = best == null || n > best;
@@ -1632,7 +1664,8 @@ const NEXT = { 18: '正式版接下來：草原故事、猜猜看、第②關法
 
 /* 第②關：法寶翻翻牌（6 件法寶 × 2 張，翻到一樣的就收集起來） */
 function game2() {
-  return new Promise(async res => {
+  return new Promise(async res0 => {
+    const tok = gameStart(res0), res = tok.done;
     show('g2');
     const MB = $('#mboard');
     const deck = TR.flatMap(t => [t, t]).sort(() => Math.random() - .5);
@@ -1673,6 +1706,7 @@ function game2() {
       lock = false;
     });
     async function finish() {
+      if (tok.dead) return;
       stopBgm(); clearInterval(timer);
       const t = Math.round((performance.now() - t0) / 1000);
       $('#g2Tip').textContent = '六件法寶全部到齊！';
@@ -1698,7 +1732,8 @@ function game2() {
 
 /* 第④關：蓮花拼拼樂（3×3，點兩塊交換位置） */
 function game4() {
-  return new Promise(async res => {
+  return new Promise(async res0 => {
+    const tok = gameStart(res0), res = tok.done;
     show('g4');
     const B = $('#board');
     let ord, sel = -1, moves = 0, t0 = 0, timer = 0, over = false;
@@ -1740,6 +1775,7 @@ function game4() {
     }
     $('#peekBtn').onclick = () => { sfx('tick'); $('#peekImg').classList.add('on'); setTimeout(() => $('#peekImg').classList.remove('on'), 1500); };
     async function finish() {
+      if (tok.dead) return;
       stopBgm(); over = true; clearInterval(timer);
       const t = (performance.now() - t0) / 1000;
       $('#g4T').textContent = Math.round(t);
@@ -1769,7 +1805,8 @@ function game4() {
 const NEED = 24;
 const CRACKS = ['M50 8 L46 22 L54 30 L48 44', 'M88 40 L74 44 L70 56 L58 58', 'M14 52 L28 50 L34 62 L46 60', 'M62 92 L58 78 L66 70 L60 60', 'M24 20 L34 30 L32 40', 'M80 78 L70 70 L72 60'];
 function game1() {
-  return new Promise(async res => {
+  return new Promise(async res0 => {
+    const tok = gameStart(res0), res = tok.done;
     show('g1');
     let taps = 0, t0 = 0, timer = 0, over = false;
     const best = LS.get('best_g1', null);
@@ -1799,6 +1836,7 @@ function game1() {
       if (taps >= NEED) finish();
     };
     async function finish() {
+      if (tok.dead) return;
       stopBgm(); over = true; clearInterval(timer);
       const t = (performance.now() - t0) / 1000;
       $('#gT').textContent = t.toFixed(1);
@@ -1845,7 +1883,17 @@ for (let i = 0; i < 12; i++) {
   $('#hero').append(k);
 }
 $('#nzBtn').onclick = () => { const b = $('#nzBtn'); b.classList.remove('jump'); void b.offsetWidth; b.classList.add('jump'); sfx('pop'); setTimeout(() => sfx('win'), 250); };
-$('#homeBtn').onclick = () => { sfx('tick'); $('#ask').classList.add('on'); };
+$('#homeBtn').onclick = () => {
+  sfx('tick');
+  const g = !!CUR;
+  $('#askT').textContent = g ? '不想玩這個遊戲了嗎？' : '要回到主頁嗎？';
+  $('#askS').textContent = g ? (PRACTICE ? '可以回關卡選單挑別的遊戲' : '跳過這個遊戲，故事會繼續往下走') : '這次的冒險會重新開始喔';
+  $('#askSkip').hidden = !g;
+  $('#askSkip').textContent = PRACTICE ? '🎮 回關卡選單' : '⏭ 跳過這個遊戲';
+  $('#askYes').textContent = '回主頁';
+  $('#ask').classList.add('on');
+};
+$('#askSkip').onclick = () => { $('#ask').classList.remove('on'); sfx('tick'); quitGame(); };
 $('#askNo').onclick = () => $('#ask').classList.remove('on');
 // 回主頁：重新載入最乾淨（故事、遊戲進行到一半的狀態都會清掉；注音設定和最快紀錄會留著）
 $('#askYes').onclick = () => { hush(); location.reload(); };
