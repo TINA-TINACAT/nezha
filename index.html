@@ -110,6 +110,8 @@ button:focus-visible,a:focus-visible{outline:3px solid #2a6fdb;outline-offset:2p
 .strow{flex:1 1 0;min-height:110px;display:flex;align-items:flex-end;gap:8px}
 .strow .who{flex:0 1 auto;min-width:0;min-height:0;max-width:70%;align-self:stretch}
 .strow:has(.stx:not([hidden])) .who{max-width:42%}
+/* 人物填滿對話框下面剩下的空間：字少人物就大、字多就小 */
+.strow .who img,.strow .who img.k,.strow .who img.g{height:100%;max-height:min(100%,48vh)}
 .stx{flex:0 0 56%;margin-left:auto;max-height:calc(100% - 14px);overflow-y:auto;scrollbar-width:none;margin-bottom:14px;background:#fff;border:3px solid var(--gold);border-radius:18px;padding:10px 12px;text-align:left;box-shadow:0 4px 10px #0002;color:var(--ink);font:inherit;animation:got .5s ease backwards .3s}
 .stx[hidden]{display:none}
 .stx h4{margin:0 0 6px;font-size:17px;color:var(--red)}
