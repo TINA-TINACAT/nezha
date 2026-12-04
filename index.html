@@ -1649,7 +1649,6 @@ $('#goBtn').onclick = async () => {
 };
 G = fresh();
 refreshZy();
-window.__T = { mathQuiz }; // TESTHOOK
 Promise.all([fetch('lines.json').then(r => r.json()), fetch('zhuyin.json').then(r => r.json())]).then(([d, z]) => {
   for (const s of d.sections) for (const ln of s.lines) L[ln.id] = ln;
   for (const q of d.quiz) {
