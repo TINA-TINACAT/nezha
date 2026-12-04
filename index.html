@@ -1214,6 +1214,7 @@ async function finale() {
 }
 async function downloadCert(name, rank, petals, date) {
   sfx('tick');
+  if (window.top !== window) { $('#cHint').textContent = '這個網址不能下載，請直接截圖保存喔'; return; }
   try {
     const W = 1080, H = Math.round(1080 * 964 / 720), c = document.createElement('canvas'); c.width = W; c.height = H;
     const x = c.getContext('2d'), F = '"LXGW WenKai TC","Kaiti TC",serif';
