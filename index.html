@@ -202,6 +202,10 @@ button:focus-visible,a:focus-visible{outline:3px solid #2a6fdb;outline-offset:2p
 .mq .grp span.gone::after{content:'✕';position:absolute;left:0;right:0;top:0;text-align:center;color:#d34;font-weight:700}
 .mq .eq{font-size:38px;font-weight:700;margin-top:6px;letter-spacing:.05em}
 .mq .eq #mAns.ok{color:var(--green)}
+.mq .pics.mul{gap:6px}
+.mq .grp.box{border:2px dashed #e7c98f;border-radius:12px;padding:2px 4px;max-width:100px;font-size:20px}
+.mq .pics.cmp .grp{max-width:120px;font-size:22px}
+.mq .pics b.vs{font-size:34px;color:var(--red);min-width:30px}
 .mopts{display:flex;gap:10px;margin:6px 0 4px}
 .mopts .ans{flex:1;min-height:68px;border-radius:18px;background:#fff;border:3px solid #e7c98f;font-size:34px;font-weight:700}
 .mopts .ans.yes{background:#d7f5dc;border-color:var(--green)}
@@ -702,32 +706,51 @@ async function card(kind) {
   if (ln.move) { await walk(ln.move); if (ln.move > 0) return land(true); }
 }
 
-/* 命運卡「下大雨休息一下」：算對一題 10 以內的加減法才能繼續擲骰子（答錯可以一直重試） */
+/* 命運卡「下大雨休息一下」：算對一題（10 以內加減、小乘法、比大小）才能繼續擲骰子（答錯可以一直重試） */
 function mathQuiz() {
   const R = n => Math.floor(Math.random() * n);
-  const add = Math.random() < .6;
-  let a, b, ans;
-  if (add) { a = 1 + R(8); b = 1 + R(10 - a); ans = a + b; }
-  else { a = 3 + R(8); b = 1 + R(a - 1); ans = a - b; }
-  const set = new Set([ans]);
-  while (set.size < 3) { const v = ans + (R(2) ? 1 : -1) * (1 + R(2)); if (v >= 0 && v <= 10) set.add(v); }
-  const opts = [...set].sort(() => Math.random() - .5);
   const pet = (n, gone = 0) => Array.from({ length: n }, (_, i) => `<span class="${i >= n - gone ? 'gone' : ''}"><i>🌸</i></span>`).join('');
-  const pics = add ? `<div class="grp">${pet(a)}</div><b>＋</b><div class="grp">${pet(b)}</div>`
-                   : `<div class="grp">${pet(a, b)}</div>`;
-  return modal(`<div class="sh-row"><img src="img/kid_think.webp" alt="小可愛"><div class="bub k">${zspan('math_q', 'p', 'say')}</div></div>
-    <div class="mq"><div class="pics">${pics}</div><div class="eq">${a} ${add ? '＋' : '－'} ${b} ＝ <span id="mAns">？</span></div></div>
+  const r = Math.random();
+  const type = r < .3 ? 'add' : r < .55 ? 'sub' : r < .8 ? 'mul' : 'cmp';
+  let pics, eq, ans, opts, prompt = 'math_q';
+  if (type === 'cmp') {
+    // 比大小：左右兩堆蓮花瓣，中間選 ＞ ＜ ＝（約四分之一是一樣多）
+    const a = 1 + R(10), b = Math.random() < .25 ? a : 1 + R(10);
+    ans = a > b ? '＞' : a < b ? '＜' : '＝';
+    opts = ['＞', '＜', '＝'];
+    pics = `<div class="grp box">${pet(a)}</div><b class="vs">？</b><div class="grp box">${pet(b)}</div>`;
+    eq = `${a} <span id="mAns">？</span> ${b}`;
+    prompt = 'math_cmp';
+  } else {
+    let a, b;
+    if (type === 'add') { a = 1 + R(8); b = 1 + R(10 - a); ans = a + b; eq = `${a} ＋ ${b}`; pics = `<div class="grp">${pet(a)}</div><b>＋</b><div class="grp">${pet(b)}</div>`; }
+    else if (type === 'sub') { a = 3 + R(8); b = 1 + R(a - 1); ans = a - b; eq = `${a} － ${b}`; pics = `<div class="grp">${pet(a, b)}</div>`; }
+    else {
+      // 乘法：臺灣課本寫法「每組幾個 × 幾組」，畫成幾組蓮花瓣
+      const each = 2 + R(4), groups = 2 + R(3); ans = each * groups; eq = `${each} × ${groups}`;
+      pics = Array.from({ length: groups }, () => `<div class="grp box">${pet(each)}</div>`).join('');
+      a = each;
+    }
+    const set = new Set([ans]);
+    if (type === 'mul') set.add(ans + a);
+    while (set.size < 3) { const v = ans + (R(2) ? 1 : -1) * (1 + R(2)); if (v >= 0) set.add(v); }
+    opts = [...set].sort(() => Math.random() - .5);
+    eq += ' ＝ <span id="mAns">？</span>';
+  }
+  return modal(`<div class="sh-row"><img src="img/kid_think.webp" alt="小可愛"><div class="bub k">${zspan(prompt, 'p', 'say')}</div></div>
+    <div class="mq"><div class="pics ${type}">${pics}</div><div class="eq">${eq}</div></div>
     <div class="mopts">${opts.map(v => `<button class="ans" data-v="${v}">${v}</button>`).join('')}</div>
     <div class="sh-btns"><button class="again" aria-label="再聽一次">🔊</button><button class="big ok" style="visibility:hidden">🎲 繼續擲骰子 ▶</button></div>`,
     close => {
-      say('math_q');
+      say(prompt);
       let done = false;
-      $('#sheet .again').onclick = () => say(done ? 'math_ok' : 'math_q');
+      $('#sheet .again').onclick = () => say(done ? 'math_ok' : prompt);
       $('#sheet').querySelectorAll('.mopts .ans').forEach(btn => btn.onclick = () => {
         if (done || btn.disabled) return;
-        if (+btn.dataset.v === ans) {
+        if (btn.dataset.v === String(ans)) {
           done = true; btn.classList.add('yes'); sfx('win'); say('math_ok');
           $('#mAns').textContent = ans; $('#mAns').classList.add('ok');
+          const vs = $('#sheet .vs'); if (vs) vs.textContent = ans;
           const ok = $('#sheet .big.ok'); ok.style.visibility = 'visible'; ok.onclick = () => close(true);
         } else { btn.classList.add('no'); btn.disabled = true; sfx('bad'); say('math_wrong'); }
       });
@@ -1626,6 +1649,7 @@ $('#goBtn').onclick = async () => {
 };
 G = fresh();
 refreshZy();
+window.__T = { mathQuiz }; // TESTHOOK
 Promise.all([fetch('lines.json').then(r => r.json()), fetch('zhuyin.json').then(r => r.json())]).then(([d, z]) => {
   for (const s of d.sections) for (const ln of s.lines) L[ln.id] = ln;
   for (const q of d.quiz) {
