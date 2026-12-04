@@ -3,7 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>哪吒大冒險</title>
+<title>哪吒大冒險｜三太子互動繪本</title>
+<meta name="description" content="給國小低年級的三太子哪吒互動繪本：擲骰子闖五站、玩小遊戲、可開注音，最後領小勇士證書。免下載，手機打開就能玩。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://apple0965453983-ai.github.io/nezha/">
+<meta property="og:title" content="哪吒大冒險｜三太子互動繪本">
+<meta property="og:description" content="給國小低年級的三太子哪吒互動繪本：擲骰子闖五站、玩小遊戲、可開注音，最後領小勇士證書。免下載，手機打開就能玩。">
+<meta property="og:image" content="https://apple0965453983-ai.github.io/nezha/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/nezha.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
@@ -27,7 +38,10 @@ button:focus-visible,a:focus-visible{outline:3px solid #2a6fdb;outline-offset:2p
 .big:disabled{filter:grayscale(.8);opacity:.6}
 .chip{min-height:44px;padding:0 14px;border-radius:22px;background:#fff;color:var(--red);font-weight:700;font-size:17px;box-shadow:0 2px 6px #0003;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
 .chip[aria-pressed=true]{background:var(--red);color:#fff}
-#zyBtn{position:absolute;top:max(10px,env(safe-area-inset-top));right:10px;z-index:30}
+#topR{position:absolute;top:max(10px,env(safe-area-inset-top));right:10px;z-index:30;display:flex;gap:6px}
+#muteBtn{width:42px;padding:0;justify-content:center;font-size:19px}
+#zyBtn{padding:0 11px;font-size:16px}
+#muteBtn[aria-pressed=true]{background:#555;color:#fff}
 #homeBtn{position:absolute;top:max(10px,env(safe-area-inset-top));left:10px;z-index:30;width:48px;padding:0;justify-content:center;font-size:22px}
 #homeBtn[hidden]{display:none}
 .big2{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;border-radius:28px;background:#fff;color:var(--red);font-size:22px;font-weight:700;text-decoration:none;box-shadow:0 4px 0 #e2c9a8,0 8px 16px #0003}
@@ -95,7 +109,8 @@ button:focus-visible,a:focus-visible{outline:3px solid #2a6fdb;outline-offset:2p
 .bub.down.long{font-size:22px;padding:12px 16px}
 .zon .bub.down.long{font-size:20px}
 .zon .bub.down.long .say{line-height:1.95}
-.bub.down{flex:0 1 auto;min-height:0;overflow-y:auto}
+.bub.down{flex:0 1 auto;min-height:0;overflow-y:auto;scrollbar-width:none}
+.bub.down::-webkit-scrollbar{display:none}
 .bub.down::before{left:70px;bottom:-26px;border:12px solid transparent;border-top:14px solid var(--ink)}
 .say{margin:0}
 .stbar{display:flex;gap:10px;padding:12px 14px max(14px,env(safe-area-inset-bottom));background:#fde6c4}
@@ -104,8 +119,8 @@ button:focus-visible,a:focus-visible{outline:3px solid #2a6fdb;outline-offset:2p
 
 /* 地圖 */
 #map{background:#f4e9c8}
-.mhead{flex:none;display:flex;align-items:center;gap:8px;padding:max(10px,env(safe-area-inset-top)) 110px 8px 66px;background:var(--red);color:#fff;min-height:64px}
-.mhead h2{margin:0;font-size:22px}
+.mhead{flex:none;display:flex;align-items:center;gap:8px;padding:max(10px,env(safe-area-inset-top)) 144px 8px 62px;background:var(--red);color:#fff;min-height:64px}
+.mhead h2{margin:0;font-size:clamp(17px,5vw,22px);white-space:nowrap}
 .mhead .st{font-size:15px;color:#ffe2a8;margin-left:auto;white-space:nowrap}
 .mwrap{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;position:relative}
 .min{position:relative;width:100%}
@@ -171,8 +186,8 @@ button:focus-visible,a:focus-visible{outline:3px solid #2a6fdb;outline-offset:2p
 
 /* 第①關 */
 #g1{background:radial-gradient(90% 60% at 50% 45%,#fff1e8,#f7c9b8 70%,#e9927c)}
-.ghead{flex:none;display:flex;align-items:center;gap:8px;padding:max(10px,env(safe-area-inset-top)) 110px 8px 66px;background:var(--red);color:#fff;min-height:64px}
-.ghead h2{margin:0;font-size:21px}
+.ghead{flex:none;display:flex;align-items:center;gap:8px;padding:max(10px,env(safe-area-inset-top)) 144px 8px 62px;background:var(--red);color:#fff;min-height:64px}
+.ghead h2{margin:0;font-size:clamp(16px,4.8vw,21px);white-space:nowrap}
 .gstat{flex:none;display:flex;justify-content:space-around;padding:8px;font-size:18px;font-weight:700}
 .gstat span b{font-size:26px;color:var(--red)}
 .garena{flex:1;position:relative;display:grid;place-items:center}
@@ -314,6 +329,11 @@ button:focus-visible,a:focus-visible{outline:3px solid #2a6fdb;outline-offset:2p
 #lanes{flex:1;min-height:0;position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 10px max(12px,env(safe-area-inset-bottom));touch-action:none}
 .lane{position:relative;border-radius:16px 16px 22px 22px;background:linear-gradient(#ffffff08,#ffffff1f);overflow:hidden;padding:0}
 .lane::after{content:"";position:absolute;left:50%;bottom:22px;width:64px;height:64px;translate:-50% 0;border-radius:50%;border:4px solid var(--c);box-shadow:0 0 14px var(--c)}
+.lane::after{transition:none}
+#lanes.beat .lane::after{animation:bpulse .28s ease-out}
+@keyframes bpulse{0%{scale:1.18;box-shadow:0 0 26px var(--c)}100%{scale:1}}
+.dancer.bob{animation:bob .25s ease-out}
+@keyframes bob{0%{translate:0 6px}100%{translate:0 0}}
 .lane.flash{background:linear-gradient(#ffffff08,var(--c))}
 .note{position:absolute;left:50%;top:0;width:58px;height:58px;margin-left:-29px;border-radius:50%;background:var(--c);display:grid;place-items:center;font-size:30px;color:#fff;box-shadow:0 0 12px var(--c),inset 0 -4px 0 #0003;pointer-events:none;will-change:transform}
 
@@ -336,7 +356,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #2a6fdb;outline-offset:2p
 <body>
 <div id="app">
   <button id="homeBtn" class="chip" hidden aria-label="回到主頁" title="回到主頁">🏠</button>
-  <button id="zyBtn" class="chip" aria-pressed="false" title="打開或關掉注音">ㄅ 注音</button>
+  <div id="topR"><button id="muteBtn" class="chip" aria-pressed="false" aria-label="靜音" title="打開或關掉聲音">🔊</button><button id="zyBtn" class="chip" aria-pressed="false" title="打開或關掉注音">ㄅ 注音</button></div>
 
   <section id="cover" class="scr on">
     <h1>哪吒大冒險</h1>
@@ -512,6 +532,26 @@ function zspan(id, tag = 'span', cls = '') { return `<${tag} class="${cls}" data
 /* ---------- 聲音 ---------- */
 const au = new Audio();
 let auDone = null;
+let MUTE = LS.get('mute', false), MG = null;
+au.muted = MUTE;
+// 所有音效都接到 MG（總音量），靜音時把它調成 0
+function dest() {
+  if (!MG) { MG = ac.createGain(); MG.connect(ac.destination); }
+  MG.gain.value = MUTE ? 0 : 1;
+  return MG;
+}
+function setMute(v) {
+  MUTE = v; LS.set('mute', v); au.muted = v;
+  if (MG) MG.gain.value = v ? 0 : 1;
+  const b = $('#muteBtn'); b.textContent = v ? '🔇' : '🔊'; b.setAttribute('aria-pressed', v);
+}
+// 左下角 🔊：正在念的時候按一下＝停止；沒在念＝再聽一次
+function syncSpk() { const on = !au.paused && !au.ended; document.querySelectorAll('button.again').forEach(b => { if (b.textContent === '🔊' || b.textContent === '⏹') b.textContent = on ? '⏹' : '🔊'; }); }
+['play', 'playing', 'pause', 'ended', 'emptied'].forEach(e => au.addEventListener(e, syncSpk));
+document.addEventListener('click', e => {
+  const b = e.target.closest('button.again');
+  if (b && b.textContent === '⏹') { e.stopImmediatePropagation(); e.preventDefault(); hush(); syncSpk(); }
+}, true);
 function say(id) {
   return new Promise(res => {
     if (auDone) auDone();
@@ -535,7 +575,7 @@ function sfx(kind) {
       const o = ac.createOscillator(), g = ac.createGain();
       o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
       g.gain.setValueAtTime(.18, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
-      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + .02); t += d * .9;
+      o.connect(g).connect(dest()); o.start(t); o.stop(t + d + .02); t += d * .9;
     }
   } catch {}
 }
@@ -1315,7 +1355,16 @@ async function downloadCert(name, rank, petals, date) {
 
 /* 第⑤關：電音三太子跳跳跳（音符掉到圓圈時點那一排） */
 const BPM = 108, BEAT = 60 / BPM, TRAVEL = 1.7;
-const PENTA = [523, 587, 659, 784, 880, 1046];
+// 旋律（拍數, 音名）：低音走左排、中音走中排、高音走右排；點中就會彈出這個音，等於自己在演奏
+const PITCH = { C: 262, D: 294, E: 330, G: 392, A: 440, c: 523, d: 587, e: 659 };
+const LANE = { C: 0, D: 0, E: 0, G: 1, A: 1, c: 2, d: 2, e: 2 };
+const SONG = [
+  [4, 'C'], [6, 'E'], [8, 'G'], [10, 'E'], [12, 'G'], [14, 'c'],               // 暖身：兩拍一個
+  [16, 'G'], [17, 'G'], [18, 'A'], [19, 'G'], [20, 'E'], [21, 'G'], [22, 'c'],  // 第一句
+  [24, 'A'], [25, 'A'], [26, 'G'], [27, 'E'], [28, 'G'], [29, 'E'], [30, 'D'], [30.5, 'E'], [31, 'C'],
+  [32, 'c'], [33, 'c'], [34, 'A'], [35, 'G'], [36, 'A'], [37, 'c'], [38, 'd'],
+  [40, 'e'], [40.5, 'd'], [41, 'c'], [42, 'A'], [43, 'c']                       // 結尾
+];
 function game5() {
   return new Promise(async res => {
     show('g5');
@@ -1325,20 +1374,14 @@ function game5() {
     $('#g5Best').textContent = best == null ? '—' : best;
     $('#g5N').textContent = '0'; $('#g5C').textContent = '0';
     $('#danceImg').src = 'img/dance1.webp';
-    // 譜：前面兩拍一個，後面一拍一個（偶爾休息）
-    const chart = [];
-    for (let b = 4; b < 44; b++) {
-      if (b < 16 && b % 2) continue;
-      if (b >= 16 && Math.random() < .18) continue;
-      chart.push({ t: b * BEAT, l: Math.floor(Math.random() * 3), hit: false, miss: false });
-    }
+    const chart = SONG.map(([b, p]) => ({ t: b * BEAT, b, l: LANE[p], f: PITCH[p], hit: false, miss: false }));
     const END = 46 * BEAT;
     await talk('g5_intro', { btn: '開始！' });
     ac = ac || new (window.AudioContext || window.webkitAudioContext)();
     if (ac.state === 'suspended') await ac.resume();
     const T0 = ac.currentTime + .4;
     // 鼓聲：大鼓每拍、小鼓二四拍、鈸半拍
-    const mg = ac.createGain(); mg.gain.value = .5; mg.connect(ac.destination);
+    const mg = ac.createGain(); mg.gain.value = .5; mg.connect(dest());
     const noise = ac.createBuffer(1, ac.sampleRate * .2, ac.sampleRate);
     { const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
     const nodes = [];
@@ -1351,10 +1394,14 @@ function game5() {
       kick(t); hat(t + BEAT / 2, .12);
       if (b % 2) hat(t, .45);
       if (b >= 4) bass(t, BL[b % 8]);
+      if (b < 4) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = b === 0 ? 1320 : 990; g.gain.setValueAtTime(.25, t); g.gain.exponentialRampToValueAtTime(.001, t + .08); o.connect(g).connect(mg); o.start(t); o.stop(t + .1); nodes.push(o); }
     }
+    // 手機喇叭有延遲：把延遲扣掉，畫面和聲音才會對齊
+    const LAT = Math.min(.25, (ac.outputLatency || 0) + (ac.baseLatency || 0));
+    let lastBeat = -1;
     let n = 0, combo = 0, maxC = 0, raf = 0, pose = 1;
     chart.forEach(c => { c.el = document.createElement('div'); c.el.className = 'note'; c.el.textContent = '♪'; c.el.style.setProperty('--c', getComputedStyle(LN[c.l]).getPropertyValue('--c')); c.el.style.display = 'none'; LN[c.l].append(c.el); });
-    const now = () => ac.currentTime - T0;
+    const now = () => ac.currentTime - T0 - LAT;
     function judge(txt) { const j = $('#judge'); j.textContent = txt; j.classList.remove('on'); void j.offsetWidth; j.classList.add('on'); }
     function hitLane(l) {
       const t = now();
@@ -1367,14 +1414,26 @@ function game5() {
       $('#g5N').textContent = n; $('#g5C').textContent = combo;
       judge(bd < .09 ? '讚！' : '好！');
       // 點中時彈一個音，三太子換動作
-      const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = PENTA[(l * 2 + n) % PENTA.length];
-      g.gain.setValueAtTime(.22, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + .3); o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + .32);
+      // 彈出這顆音符的旋律音（三角波＋高八度泛音，像電子琴）
+      [[bestC.f, 'triangle', .26], [bestC.f * 2, 'sine', .08]].forEach(([f, ty, v]) => {
+        const o = ac.createOscillator(), g = ac.createGain(); o.type = ty; o.frequency.value = f;
+        g.gain.setValueAtTime(v, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + BEAT * .9);
+        o.connect(g).connect(dest()); o.start(); o.stop(ac.currentTime + BEAT);
+      });
       pose = pose % 3 + 1; $('#danceImg').src = `img/dance${pose}.webp`;
       const d = $('#dancer'); d.classList.remove('hit'); void d.offsetWidth; d.classList.add('hit');
     }
     LN.forEach(b => b.onpointerdown = e => { e.preventDefault(); hitLane(+b.dataset.l); });
     function loop() {
       const t = now();
+      // 每一拍：圓圈和三太子跟著跳一下；開頭四拍倒數 1、2、3、開始！
+      const bt = Math.floor(t / BEAT);
+      if (bt !== lastBeat && bt >= 0) {
+        lastBeat = bt;
+        LW.classList.remove('beat'); void LW.offsetWidth; LW.classList.add('beat');
+        const d = $('#dancer'); if (!d.classList.contains('hit')) { d.classList.remove('bob'); void d.offsetWidth; d.classList.add('bob'); }
+        if (bt < 4) judge(['1', '2', '3', '開始！'][bt]);
+      }
       for (const c of chart) {
         if (c.hit || c.miss) continue;
         const dt = c.t - t;
@@ -1395,7 +1454,7 @@ function game5() {
       const star = pct >= .8 ? 3 : pct >= .55 ? 2 : 1;
       sfx('win');
       await modal(`<p class="stars">${[1, 2, 3].map(i => `<span class="${i > star ? 'off' : ''}">⭐</span>`).join('')}</p>
-        <p class="res">跟上 <b>${n}</b> / ${total} 拍，最多連續 <b>${maxC}</b> 拍${isBest ? '　🎉 新紀錄！' : `　（最多 ${best} 拍）`}</p>
+        <p class="res">彈對 <b>${n}</b> / ${total} 個音，最多連續 <b>${maxC}</b> 拍${isBest ? '　🎉 新紀錄！' : `　（最多 ${best} 拍）`}</p>
         <div class="sh-row"><img src="img/kid_cheer.webp" alt="小可愛"><div class="bub k">${zspan('g5_win', 'p', 'say')}</div></div>
         <img class="sh-pic" src="img/t_spear.webp" alt="火尖槍" style="width:26%">
         <p class="res"><b>得到法寶：火尖槍！</b></p>
@@ -1631,6 +1690,8 @@ $('#homeBtn').onclick = () => { sfx('tick'); $('#ask').classList.add('on'); };
 $('#askNo').onclick = () => $('#ask').classList.remove('on');
 // 回主頁：重新載入最乾淨（故事、遊戲進行到一半的狀態都會清掉；注音設定和最快紀錄會留著）
 $('#askYes').onclick = () => { hush(); location.reload(); };
+setMute(MUTE);
+$('#muteBtn').onclick = () => { setMute(!MUTE); if (!MUTE) sfx('tick'); };
 $('#zyBtn').onclick = () => { zy = !zy; LS.set('zy', zy); refreshZy(); sfx('tick'); };
 $('#rollBtn').onclick = roll;
 $('#menuBtn').onclick = () => { sfx('tick'); openMenu(); };
