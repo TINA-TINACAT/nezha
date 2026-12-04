@@ -1886,6 +1886,7 @@ $('#nzBtn').onclick = () => { const b = $('#nzBtn'); b.classList.remove('jump');
 $('#homeBtn').onclick = () => {
   sfx('tick');
   const g = !!CUR;
+  if (!g && show.cur === 'menu') { PRACTICE = false; show('cover'); return; }
   $('#askT').textContent = g ? '不想玩這個遊戲了嗎？' : '要回到主頁嗎？';
   $('#askS').textContent = g ? (PRACTICE ? '可以回關卡選單挑別的遊戲' : '跳過這個遊戲，故事會繼續往下走') : '這次的冒險會重新開始喔';
   $('#askSkip').hidden = !g;
