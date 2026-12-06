@@ -63,6 +63,14 @@ button:focus-visible,a:focus-visible{outline:3px solid #2a6fdb;outline-offset:2p
 #certView img{max-width:100%;max-height:68%;border-radius:12px;box-shadow:0 6px 24px #0008;-webkit-touch-callout:default;user-select:auto}
 .bub .song{margin:8px 0 0;font-size:18px;color:#b8322a}
 .bub .song b{white-space:nowrap}
+.lockbox{background:var(--paper);border-radius:18px;padding:10px 14px;color:var(--ink);font-size:17px;box-shadow:0 4px 0 #0003}
+.lockbox[hidden]{display:none}
+.lockbox ul{margin:6px 0;padding:0;list-style:none}
+.lockbox li{margin:4px 0;font-weight:700}
+.lockbox small{display:block;font-weight:400;color:#8a6a4a;font-size:15px;padding-left:1.6em}
+.lockbox p{margin:0;color:var(--red);font-size:16px;text-align:center}
+#cAgain.glow{background:var(--gold);color:var(--ink);animation:glow 1.2s ease-in-out infinite alternate}
+@keyframes glow{to{box-shadow:0 0 0 6px #f2b63266}}
 #ask{position:absolute;inset:0;z-index:60;display:none;place-items:center;background:#0008;padding:24px}
 #ask.on{display:grid}
 #ask .box{background:var(--paper);border-radius:24px;padding:22px 18px;text-align:center;width:100%;max-width:340px;box-shadow:0 10px 30px #0006}
@@ -487,6 +495,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #2a6fdb;outline-offset:2p
     </div></div>
     <button class="big" id="cDl">📥 下載證書</button>
     <p class="tip" id="cHint" style="margin:0;text-align:center;color:#ffd9c4;font-size:15px">也可以直接截圖保存喔</p>
+    <div class="lockbox" id="cLock" hidden></div>
     <div class="cvrow"><button class="chip" id="cAgain">🔄 再玩一次</button><a class="chip" id="cYt" href="https://youtu.be/OwwbfFBnZUA" target="_blank" rel="noopener">🎬 看三太子影片</a></div>
   </section>
 
@@ -1518,7 +1527,16 @@ async function finale() {
   $('#cStat').textContent = `收集六件法寶、🌸 蓮花瓣 ${G.petals} 片`;
   $('#cDate').textContent = date;
   show('cs'); sfx('win');
-  setTimeout(() => say('e5'), 400);
+  // 還沒解鎖的遊戲：證書下面列出來，阿公念完證書再提醒一次
+  const u = LS.get('unlocked', []), left = GAMES.filter(g => !u.includes(g.id));
+  const HOW = { gameSurf: '冒險中集滿 5 片蓮花瓣', gameMath: '抽到命運卡「下大雨」', gamePipe: '走到地圖上的 🌊 海浪格' };
+  $('#cLock').hidden = !left.length;
+  $('#cLock').innerHTML = `<b>🔒 還有 ${left.length} 個遊戲沒解鎖</b><ul>${left.map(g => `<li>${g.icon} ${g.name.replace(/^加分關 /, '')}<small>👉 ${HOW[g.id] || '走到' + g.st}</small></li>`).join('')}</ul><p>按「🔄 再玩一次」，只擲骰子去找找看！</p>`;
+  $('#cAgain').classList.toggle('glow', left.length > 0);
+  setTimeout(async () => {
+    await say('e5');
+    if (left.length && show.cur === 'cs' && au.ended && au.src.endsWith('/e5.mp3')) say('e6');
+  }, 400);
   const rank = RANK(G.petals), petals = G.petals;
   // 進到證書畫面就先把圖片畫好，按按鈕時才能立刻分享（手機規定要「一按就分享」）
   CERT = null; $('#cHint').textContent = '也可以直接截圖保存喔';
