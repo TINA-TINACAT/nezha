@@ -53,6 +53,12 @@ button:focus-visible,a:focus-visible{outline:3px solid #2a6fdb;outline-offset:2p
 .big2{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;border-radius:28px;background:#fff;color:var(--red);font-size:22px;font-weight:700;text-decoration:none;box-shadow:0 4px 0 #e2c9a8,0 8px 16px #0003}
 .big2:active{transform:translateY(3px);box-shadow:0 1px 0 #e2c9a8}
 .yt{min-height:40px;padding:0 12px;font-size:16px;margin-left:auto;white-space:nowrap}
+#certView{position:absolute;inset:0;z-index:70;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}
+#certView p{color:#fff;font-size:20px;text-align:center;margin:0;line-height:1.5}
+#certView b{color:#ffd54a}
+#certView img{max-width:100%;max-height:68%;border-radius:12px;box-shadow:0 6px 24px #0008;-webkit-touch-callout:default;user-select:auto}
+.bub .song{margin:8px 0 0;font-size:18px;color:#b8322a}
+.bub .song b{white-space:nowrap}
 #ask{position:absolute;inset:0;z-index:60;display:none;place-items:center;background:#0008;padding:24px}
 #ask.on{display:grid}
 #ask .box{background:var(--paper);border-radius:24px;padding:22px 18px;text-align:center;width:100%;max-width:340px;box-shadow:0 10px 30px #0006}
@@ -1510,49 +1516,82 @@ async function finale() {
   show('cs'); sfx('win');
   setTimeout(() => say('e5'), 400);
   const rank = RANK(G.petals), petals = G.petals;
-  $('#cDl').onclick = () => downloadCert(name, rank, petals, date);
+  // 進到證書畫面就先把圖片畫好，按按鈕時才能立刻分享（手機規定要「一按就分享」）
+  CERT = null; $('#cHint').textContent = '也可以直接截圖保存喔';
+  const certP = makeCert(name, rank, petals, date).then(r => CERT = r).catch(() => null);
+  $('#cDl').onclick = () => saveCert(certP, name);
   $('#cYt').onclick = () => say('e4');
   $('#cAgain').onclick = () => { hush(); G = fresh(); buildMap(); show('cover'); };
 }
-async function downloadCert(name, rank, petals, date) {
+let CERT = null;
+async function makeCert(name, rank, petals, date) {
+  const W = 1080, H = Math.round(1080 * 964 / 720), c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d'), F = '"LXGW WenKai TC","Kaiti TC",serif';
+  const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+  try { await document.fonts.load(`700 60px "LXGW WenKai TC"`, name + rank); } catch {}
+  x.drawImage(await load('img/cert.webp'), 0, 0, W, H);
+  x.textAlign = 'center'; x.fillStyle = '#b8322a';
+  x.font = `700 70px ${F}`; x.fillText('三太子小勇士證書', W / 2, H * .25);
+  x.fillStyle = '#5a1a12'; x.font = `700 84px ${F}`; x.fillText(name, W / 2, H * .37);
+  x.font = `400 44px ${F}`; x.fillText('小朋友', W / 2, H * .42);
+  x.font = `700 50px ${F}`; x.fillStyle = '#b8322a'; x.fillText('榮獲稱號：' + rank, W / 2, H * .50);
+  x.fillStyle = '#5a1a12'; x.font = `400 44px ${F}`;
+  ['跟著哪吒完成了冒險，', '學會了好好說話、', '勇敢負責、和家人和好。'].forEach((t, i) => x.fillText(t, W / 2, H * (.555 + i * .045)));
+  const imgs = await Promise.all(TR.map(([k]) => load(`img/t_${k}.webp`)));
+  imgs.forEach((im, i) => x.drawImage(im, W / 2 - 3 * 92 + i * 92 + 6, H * .675, 80, 80));
+  x.font = `400 38px ${F}`; x.fillText(`🌸 蓮花瓣 ${petals} 片`, W / 2, H * .78);
+  x.fillText('特頒此證　' + date, W / 2, H * .845);
+  const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+  return { blob, url: c.toDataURL('image/png'), file: new File([blob], `小勇士證書_${name}.png`, { type: 'image/png' }) };
+}
+// 手機：用「分享」存到相簿；不支援分享（例如 LINE 裡開）就跳出大圖讓他長按儲存；電腦：直接下載
+async function saveCert(certP, name) {
   sfx('tick');
-  if (window.top !== window) { $('#cHint').textContent = '這個網址不能下載，請直接截圖保存喔'; return; }
-  try {
-    const W = 1080, H = Math.round(1080 * 964 / 720), c = document.createElement('canvas'); c.width = W; c.height = H;
-    const x = c.getContext('2d'), F = '"LXGW WenKai TC","Kaiti TC",serif';
-    const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
-    try { await document.fonts.load(`700 60px "LXGW WenKai TC"`, name + rank); } catch {}
-    x.drawImage(await load('img/cert.webp'), 0, 0, W, H);
-    x.textAlign = 'center'; x.fillStyle = '#b8322a';
-    x.font = `700 70px ${F}`; x.fillText('三太子小勇士證書', W / 2, H * .25);
-    x.fillStyle = '#5a1a12'; x.font = `700 84px ${F}`; x.fillText(name, W / 2, H * .37);
-    x.font = `400 44px ${F}`; x.fillText('小朋友', W / 2, H * .42);
-    x.font = `700 50px ${F}`; x.fillStyle = '#b8322a'; x.fillText('榮獲稱號：' + rank, W / 2, H * .50);
-    x.fillStyle = '#5a1a12'; x.font = `400 44px ${F}`;
-    ['跟著哪吒完成了冒險，', '學會了好好說話、', '勇敢負責、和家人和好。'].forEach((t, i) => x.fillText(t, W / 2, H * (.555 + i * .045)));
-    const imgs = await Promise.all(TR.map(([k]) => load(`img/t_${k}.webp`)));
-    imgs.forEach((im, i) => x.drawImage(im, W / 2 - 3 * 92 + i * 92 + 6, H * .675, 80, 80));
-    x.font = `400 38px ${F}`; x.fillText(`🌸 蓮花瓣 ${petals} 片`, W / 2, H * .78);
-    x.fillText('特頒此證　' + date, W / 2, H * .845);
-    const blob = await new Promise(r => c.toBlob(r, 'image/png'));
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `小勇士證書_${name}.png`;
-    document.body.append(a); a.click(); a.remove();
-    $('#cHint').textContent = '證書已經下載了！找不到的話，截圖保存也可以喔';
-  } catch { $('#cHint').textContent = '這裡不能下載，請直接截圖保存喔'; }
+  const hint = t => $('#cHint').textContent = t;
+  if (window.top !== window) { hint('這個網址不能下載，請直接截圖保存喔'); return; }
+  const r = CERT || await certP;
+  if (!r) { hint('這裡不能下載，請直接截圖保存喔'); return; }
+  // iPhone 用分享→「儲存影像」進相簿；LINE／FB 裡開的就跳大圖長按；Android 和電腦直接下載
+  if (IS_IOS && !IN_APP && navigator.canShare && navigator.canShare({ files: [r.file] })) {
+    try { await navigator.share({ files: [r.file], title: '三太子小勇士證書' }); hint('選「儲存影像」就會存到相簿喔！'); return; }
+    catch (e) { if (e.name === 'AbortError') return; }
+  }
+  if (IS_IOS || IN_APP) { certView(r.url); return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(r.blob); a.download = r.file.name;
+  document.body.append(a); a.click(); a.remove();
+  hint(IS_ANDROID ? '證書存到「下載」資料夾了！相簿裡也找得到喔' : '證書已經下載了！找不到的話，截圖保存也可以喔');
+}
+function certView(url) {
+  const v = document.createElement('div'); v.id = 'certView';
+  v.innerHTML = `<p>👆 用手指<b>長按</b>證書圖片<br>選「儲存圖片」或「加入照片」</p><img src="${url}" alt="小勇士證書"><button class="big">✔ 存好了</button>`;
+  v.querySelector('button').onclick = () => { sfx('tick'); v.remove(); };
+  $('#app').append(v);
 }
 
 /* 第⑤關：電音三太子跳跳跳（音符掉到圓圈時點那一排） */
-const BPM = 108, BEAT = 60 / BPM, TRAVEL = 1.7;
+let BPM = 108, BEAT = 60 / BPM;
+const TRAVEL = 1.7;
 // 旋律（拍數, 音名）：低音走左排、中音走中排、高音走右排；點中就會彈出這個音，等於自己在演奏
 const PITCH = { C: 262, D: 294, E: 330, G: 392, A: 440, c: 523, d: 587, e: 659 };
 const LANE = { C: 0, D: 0, E: 0, G: 1, A: 1, c: 2, d: 2, e: 2 };
-const SONG = [
-  [4, 'C'], [6, 'E'], [8, 'G'], [10, 'E'], [12, 'G'], [14, 'c'],               // 暖身：兩拍一個
-  [16, 'G'], [17, 'G'], [18, 'A'], [19, 'G'], [20, 'E'], [21, 'G'], [22, 'c'],  // 第一句
-  [24, 'A'], [25, 'A'], [26, 'G'], [27, 'E'], [28, 'G'], [29, 'E'], [30, 'D'], [30.5, 'E'], [31, 'C'],
-  [32, 'c'], [33, 'c'], [34, 'A'], [35, 'G'], [36, 'A'], [37, 'c'], [38, 'd'],
-  [40, 'e'], [40.5, 'd'], [41, 'c'], [42, 'A'], [43, 'c']                       // 結尾
+// 四首歌輪流出：每次進來隨機選一首，而且不會跟上一次一樣（快慢、低音線都不同）
+const NOTES = str => str.trim().split(/\s+/).map(w => { const m = w.match(/^([\d.]+)(\w)$/); return [+m[1], m[2]]; });
+const SONGS = [
+  { name: '🥁 廟會鑼鼓', bpm: 108, bl: [131, 131, 165, 196, 175, 175, 147, 196],
+    notes: NOTES('4C 6E 8G 10E 12G 14c  16G 17G 18A 19G 20E 21G 22c  24A 25A 26G 27E 28G 29E 30D 30.5E 31C  32c 33c 34A 35G 36A 37c 38d  40e 40.5d 41c 42A 43c') },
+  { name: '🌊 東海浪花', bpm: 100, bl: [131, 196, 220, 196, 175, 220, 196, 165],
+    notes: NOTES('4E 6G 8A 10G 12E 14D  16C 17D 18E 19G 20A 21G 22E  24D 25E 26G 27A 28G 29E 30D 31C  32E 32.5G 33A 34c 35A 36G 37E 38G  40A 41G 42E 42.5D 43C') },
+  { name: '🔥 風火輪快跑', bpm: 120, bl: [131, 131, 220, 220, 175, 175, 196, 196],
+    notes: NOTES('4c 6A 8G 10E 12G 14A  16c 16.5c 17A 18G 19A 20c 21d 22e  24d 24.5c 25A 26G 27E 28G 29A 30c  32e 33d 34c 34.5d 35c 36A 37G 38A  40c 40.5d 41e 42d 43c') },
+  { name: '🎧 電音三太子', bpm: 112, bl: [196, 196, 131, 131, 220, 220, 175, 196],
+    notes: NOTES('4G 6G 8c 10G 12A 14G  16E 16.5G 17.5A 18G 19E 20D 20.5E 21.5G 22E  24G 24.5A 25.5c 26A 27G 28E 28.5G 29.5A 30G  32c 33c 33.5d 34e 35d 36c 37A 38G  40E 41G 42A 42.5G 43c') }
 ];
+function pickSong() {
+  const last = LS.get('lastSong', -1);
+  let i; do { i = Math.floor(Math.random() * SONGS.length); } while (i === last && SONGS.length > 1);
+  LS.set('lastSong', i);
+  return SONGS[i];
+}
 function game5() {
   return new Promise(async res0 => {
     const tok = gameStart(res0), res = tok.done;
@@ -1563,9 +1602,10 @@ function game5() {
     $('#g5Best').textContent = best == null ? '—' : best;
     $('#g5N').textContent = '0'; $('#g5C').textContent = '0';
     $('#danceImg').src = 'img/dance1.webp';
-    const chart = SONG.map(([b, p]) => ({ t: b * BEAT, b, l: LANE[p], f: PITCH[p], hit: false, miss: false }));
+    const song = pickSong(); BPM = song.bpm; BEAT = 60 / BPM;
+    const chart = song.notes.map(([b, p]) => ({ t: b * BEAT, b, l: LANE[p], f: PITCH[p], hit: false, miss: false }));
     const END = 46 * BEAT;
-    await talk('g5_intro', { btn: '開始！' });
+    await talk('g5_intro', { btn: '開始！', extra: `<p class="song">今天的歌：<b>${song.name}</b></p>` });
     ac = ac || new (window.AudioContext || window.webkitAudioContext)();
     if (ac.state === 'suspended') await ac.resume();
     const T0 = ac.currentTime + .4;
@@ -1578,7 +1618,7 @@ function game5() {
     function kick(t) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(45, t + .14); g.gain.setValueAtTime(.9, t); g.gain.exponentialRampToValueAtTime(.001, t + .18); o.connect(g).connect(mg); o.start(t); o.stop(t + .2); nodes.push(o); }
     function hat(t, v) { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noise; f.type = 'highpass'; f.frequency.value = v > .3 ? 1800 : 7000; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + (v > .3 ? .14 : .05)); s.connect(f).connect(g).connect(mg); s.start(t); s.stop(t + .15); nodes.push(s); }
     function bass(t, f) { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'square'; o.frequency.value = f; g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + BEAT * .45); o.connect(g).connect(mg); o.start(t); o.stop(t + BEAT * .5); nodes.push(o); }
-    const BL = [131, 131, 165, 196, 175, 175, 147, 196];
+    const BL = song.bl;
     for (let b = 0; b < 46; b++) {
       const t = T0 + b * BEAT;
       kick(t); hat(t + BEAT / 2, .12);
